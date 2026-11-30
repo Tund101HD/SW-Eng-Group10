@@ -6,7 +6,7 @@ zerops:
       buildCommands:
         - python3 -m venv .venv
         - .venv/bin/pip install -r requirements-docs.txt
-        - STRICTDOC=.venv/bin/strictdoc sh scripts/build-docs.sh
+        - STRICTDOC=.venv/bin/strictdoc PYTHON=.venv/bin/python sh scripts/build-docs.sh
       deployFiles:
         - output/site/~
     run:

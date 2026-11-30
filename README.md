@@ -28,7 +28,7 @@ In this project every team has two roles:
 │   └── SRS_CampusNavigator.md                   frozen Markdown version 0.2 (rev.), before the StrictDoc migration
 ├── scripts/build-docs.sh   builds both documents into output/site
 ├── site/index.html         landing page of the published site
-├── tools/                  one-off Markdown → .sdoc converters (for re-importing a new version from the other team)
+├── tools/                  Markdown ⇄ .sdoc: sdoc2md.py (export) and the one-off converters (re-import a new version from the other team)
 ├── strictdoc_config.py     StrictDoc project config (only *.sdoc files are documents)
 ├── requirements-docs.txt   pinned StrictDoc version for local builds, CI and Zerops
 ├── zerops.yaml             Zerops build/deploy of the HTML site (service "srs")
@@ -65,6 +65,17 @@ sh scripts/build-docs.sh                                                  # stat
 strictdoc server "Developer - CampusNavigator" --config strictdoc_config.py   # local editor on http://127.0.0.1:5111
 strictdoc server "Client - DHBW Coach" --config strictdoc_config.py
 ```
+
+### Markdown export
+
+`tools/sdoc2md.py` writes a `.sdoc` back in the Markdown table layout the documents were exchanged in (one table per requirement group, TBD list with the "Affects" / "Used in" column rebuilt from the relations, use cases as Field/Content tables). Use it to send a version to the other team:
+
+```sh
+python tools/sdoc2md.py "Client - DHBW Coach/RE-Doc_04_Requirements_List.sdoc"           # -> output/markdown/RE-Doc_04_Requirements_List.md
+python tools/sdoc2md.py "Developer - CampusNavigator/SRS_CampusNavigator.sdoc" -o SRS.md
+```
+
+The build script also puts both exports on the published site under `export/`. A round trip Markdown → `.sdoc` → Markdown reproduces every requirement row; only blank lines, `---` separators and the order of IDs in the "Affects" / "Used in" column (document order) can differ from a hand-written file. StrictDoc's own `--formats markdown` export uses a different, heading-per-requirement layout.
 
 On Windows PowerShell, run the script from Git Bash or call `.venv\Scripts\strictdoc.exe` directly (script execution is blocked by the default policy).
 
