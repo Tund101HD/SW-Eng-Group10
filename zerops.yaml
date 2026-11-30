@@ -1,0 +1,13 @@
+zerops:
+  # Hostname of the Zerops service must match this setup name.
+  - setup: srs
+    build:
+      base: python@3.12
+      buildCommands:
+        - python3 -m venv .venv
+        - .venv/bin/pip install -r requirements-docs.txt
+        - .venv/bin/strictdoc export . --formats html --output-dir output
+      deployFiles:
+        - output/html/~
+    run:
+      base: static

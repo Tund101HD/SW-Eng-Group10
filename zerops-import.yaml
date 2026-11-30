@@ -1,0 +1,8 @@
+# One-time project creation: zcli project project-import zerops-import.yaml
+project:
+  name: sw-eng-group10
+
+services:
+  - hostname: srs
+    type: static
+    enableSubdomainAccess: true

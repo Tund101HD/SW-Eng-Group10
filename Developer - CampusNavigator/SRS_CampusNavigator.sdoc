@@ -1,0 +1,1793 @@
+[DOCUMENT]
+TITLE: SRS – CampusNavigator
+VERSION: 0.2 (draft for review with Team 9 deadline 27.11.2026)
+DATE: 25.11.2026
+OPTIONS:
+  MARKUP: Markdown
+  VIEW_STYLE: Table
+  NODE_IN_TOC: False
+  DEFAULT_VIEW: SRS
+METADATA:
+  Product: CampusNavigator
+  Customer: Team 9
+  RE_team: Team DHBWLingo (Team 10)
+  Course: Software Engineering, TSA/TSL 25, Prof. Dr. Christian Braunagel
+VIEWS:
+- ID: SRS
+  NAME: SRS
+  TAGS:
+  - OBJECT_TYPE: SECTION
+    VISIBLE_FIELDS:
+    - NAME: TITLE
+  - OBJECT_TYPE: TEXT
+    VISIBLE_FIELDS:
+    - NAME: STATEMENT
+  - OBJECT_TYPE: REQUIREMENT
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: TITLE
+    - NAME: STATEMENT
+    - NAME: PRIORITY
+    - NAME: SOURCE
+    - NAME: VERIFICATION
+    - NAME: STATUS
+    - NAME: NOTE
+  - OBJECT_TYPE: CONSTRAINT
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: STATEMENT
+    - NAME: SOURCE
+    - NAME: VERIFICATION
+  - OBJECT_TYPE: ASSUMPTION
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: STATEMENT
+    - NAME: SOURCE
+  - OBJECT_TYPE: TBD
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: TITLE
+    - NAME: AFFECTS_SECTIONS
+    - NAME: BACKGROUND
+  - OBJECT_TYPE: USE_CASE
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: TITLE
+    - NAME: ACTOR
+    - NAME: PRECONDITION
+    - NAME: TRIGGER
+    - NAME: MAIN_FLOW
+    - NAME: ALTERNATIVE_FLOWS
+    - NAME: POSTCONDITION
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PRIORITY
+    TYPE: SingleChoice(Must, Should, Could, Won't)
+    REQUIRED: True
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: SingleChoice(Unit tests, Inspection, None)
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Elicited, Draft, Open, Agreed)
+    REQUIRED: True
+  - TITLE: NOTE
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: References
+    REVERSE_ROLE: Referenced by
+  - TYPE: Parent
+    ROLE: Pending
+    REVERSE_ROLE: Affects
+- TAG: CONSTRAINT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VERIFICATION
+    TYPE: SingleChoice(Unit tests, Inspection, None)
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: References
+    REVERSE_ROLE: Referenced by
+  - TYPE: Parent
+    ROLE: Pending
+    REVERSE_ROLE: Affects
+- TAG: ASSUMPTION
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: References
+    REVERSE_ROLE: Referenced by
+  - TYPE: Parent
+    ROLE: Pending
+    REVERSE_ROLE: Affects
+- TAG: TBD
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: AFFECTS_SECTIONS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: BACKGROUND
+    TYPE: String
+    REQUIRED: False
+- TAG: USE_CASE
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: ACTOR
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PRECONDITION
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TRIGGER
+    TYPE: String
+    REQUIRED: False
+  - TITLE: MAIN_FLOW
+    TYPE: String
+    REQUIRED: True
+  - TITLE: ALTERNATIVE_FLOWS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: POSTCONDITION
+    TYPE: String
+    REQUIRED: False
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Covers
+    REVERSE_ROLE: Covered by use case
+
+[[SECTION]]
+LEVEL: None
+TITLE: Revision history
+
+[TEXT]
+STATEMENT: >>>
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 0.1 | 24.11.2026 | Team DHBWLingo | First draft from the Inception Document and elicitation session 1 |
+| 0.2 | 25.11.2026 | Team DHBWLingo | Softening of verification requirements and removal of appointment bookings. Softening of performance requirements. |
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Introduction
+
+[[SECTION]]
+TITLE: Purpose
+
+[TEXT]
+STATEMENT: >>>
+This document specifies the software requirements for CampusNavigator. This can then later be used for implementation and Object-Oriented Analysis (Part I)
+implementation.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Document conventions
+
+[TEXT]
+STATEMENT: >>>
+**Requirement IDs.** Every requirement has a unique ID of the form `<type>-<area>-<nn>`:
+
+| Prefix | Meaning |
+|---|---|
+| FR | Functional requirement (section 4) |
+| IF | External interface requirement (section 3) |
+| NFR | Non-functional requirement (section 5) |
+| BR | Business rule (section 5.5) |
+| C | Design and implementation constraint (section 2.5) |
+| A | Assumption or dependency (section 2.7) |
+
+**Keywords.** "shall" marks a mandatory requirement, "should" a desired one. Can marks an optional addon. Priority is given separately.
+
+**Priority (MoSCoW).** *Must* – required for a mvp. *Should* – important, included if feasible. *Could* – desirable, first candidate to drop. *Won't* – explicitly out of scope for the mvp. Priorities in this draft are proposed by the RE team and are to be negotiated with Team 9.
+
+**Source.** `INC §<section>` refers to the Inception Document, `EL-<n>` to a question of elicitation session 1 (see Elicitation 1 – CampusNavigator), `UCD` to the initial use-case diagram, `RE` to a requirement derived by the RE team that still needs confirmation by Team 9.
+
+**Verification.**
+
+| Method | Meaning |
+|---|---|
+| Unit tests | Verified by automated tests of the implementation |
+| Inspection | Verified by review of the user interface, running system, design or documentation, including manual walkthroughs |
+| None | Not verifiable by itself; only used for constraints and assumptions |
+
+**Status.** *Elicited* – confirmed by Team 9 during elicitation. *Draft* – taken from the Inception Document or derived by the RE team, not yet confirmed. *Open* – depends on an open question in Appendix C. *Agreed* – approved in the validation review until Monday, 30.11.2026.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Product scope
+
+[TEXT]
+STATEMENT: >>>
+CampusNavigator is an application that targets universities in general. The mvp will assess the use-case on the DHBW as a proof of concept (EL-12). At its core, CampusNavigator aims to be a centralized hub for students and organization: Room availability and booking, campus navigation, personal planning and consultant communication stand at its core.
+
+
+**Out of scope for the mvp:**
+- Route calculation or turn-by-turn navigation on the campus map (EL-2).
+- Publishing of user-generated content such as formula collections by students (EL-10).
+- A separate library database; the existing library system is reused (EL-8, EL-9).
+- Grades, unless decided otherwise (TBD-02).
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: References
+
+[TEXT]
+STATEMENT: >>>
+1. Team 9, *CampusNavigator – Inception Document*, 18.11.2026.
+2. Team DHBWLingo, *Elicitation 1 – CampusNavigator* (meeting notes).
+3. Wiegers, *Software Requirements Specification template* (IEEE-based), https://web.cs.dal.ca/~hawkey/3130/srs_template-ieee.doc (lecture suggested template)
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Overall description
+
+[[SECTION]]
+TITLE: Product perspective
+
+[TEXT]
+STATEMENT: >>>
+CampusNavigator is a new, self-contained product. It does not replace existing university systems but connects them and organizes their data:
+
+- **Rapla / iCalendar feeds** – source of lecture timetables and room occupancy by lectures.
+- **Library system** – existing catalogue and availability data; The App simply builds its own search UI and sends queries to it.
+- **University calendars** – import and export of room bookings to keep availability consistent.
+
+The product consists of a mobile client and a backend service that stores bookings, deadlines, personal timetable entries and campus master data.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Product functions
+
+[TEXT]
+STATEMENT: >>>
+- Show room availability for a period and reserve seminar rooms and laboratory workstations.
+- Show a top-down campus and building map with room numbers and searchable locations (Inspiration taken from the TUM campus app).
+- Provide an overview of teaching staff, persons of interest and, how their offices and consultation hours and how to reach them.
+- Import a personal timetable and manage personal entries in conjunction with other data from university services.
+- Show assignment deadlines and milestones published by lecturers and provide reminders for them.
+- Search the library catalogue and show book availability.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: User classes and characteristics
+
+[TEXT]
+STATEMENT: >>>
+| User class | Description | Rights |
+|---|---|---|
+| User | General class that every group is assigned implicitly | Covers basic abilities that are required to use the app |
+| Student | Largest group, uses the app daily, often new to the campus | Find rooms and people, book rooms and consultation times, manage timetable, view deadlines, search the library |
+| Lecturer / professor | Teaching staff | All student functions; maintain own contact data and consultation times; publish assignments, deadlines and milestones |
+| Laboratory manager | Separate user group, assignable to users by administrators (EL-13) | Used in combination with "Lecturer" class. Required for managing laboratory bookings and laboratory permissions |
+| Administrator | University administration / IT | Manage user accounts, roles, rooms and campus master data |
+
+Teaching assistants appear in the directory (INC §Proposed solution); whether they are a separate user class is open (TBD-08).
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Operating environment
+
+[TEXT]
+STATEMENT: >>>
+- Main client: smartphone app (EL-11). The platform (Android, iOS or both) is open (TBD-12).
+- Further platforms are planned later; the design shall not prevent them (NFR-POR-02).
+- Backend service.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Design and implementation constraints
+
+[CONSTRAINT]
+UID: C-01
+STATEMENT: Library data shall be obtained from the existing library system; no separate library database is built.
+SOURCE: EL-8, EL-9
+VERIFICATION: Inspection
+
+[CONSTRAINT]
+UID: C-02
+STATEMENT: Timetables at the reference university are provided by Rapla.
+SOURCE: INC §Personal timetable
+VERIFICATION: None
+
+[CONSTRAINT]
+UID: C-03
+STATEMENT: The system shall be implementable in Part II and not grow out of scope.
+SOURCE: Assignment
+VERIFICATION: None
+
+[CONSTRAINT]
+UID: C-04
+STATEMENT: The user interface language is TBD (TBD-13).
+SOURCE: RE
+VERIFICATION: None
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-13
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Assumptions and dependencies
+
+[ASSUMPTION]
+UID: A-01
+STATEMENT: The university provides building floor plans and room master data (room number, type, floor, building, workstation count for laboratories).
+SOURCE: RE
+
+[ASSUMPTION]
+UID: A-02
+STATEMENT: The library system offers an interface that CampusNavigator may query.
+SOURCE: EL-9
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-09
+  ROLE: Pending
+
+[ASSUMPTION]
+UID: A-03
+STATEMENT: Every user has a university account.
+SOURCE: RE
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: External interface requirements
+
+[[SECTION]]
+TITLE: User interfaces
+
+[REQUIREMENT]
+UID: IF-UI-01
+TITLE: Mobile-first UI
+STATEMENT: The user interface shall be designed for smartphone screens.
+PRIORITY: Must
+SOURCE: EL-11
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: IF-UI-02
+TITLE: Booking feedback
+STATEMENT: Rejected bookings shall be reported in the UI immediately with the reason for the rejection.
+PRIORITY: Must
+SOURCE: EL-3
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: IF-UI-03
+TITLE: Lecture vs. booking
+STATEMENT: The UI shall visually distinguish room occupancy by lectures from occupancy by reservations.
+PRIORITY: Should
+SOURCE: EL-4
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Hardware interfaces
+
+[REQUIREMENT]
+UID: IF-HW-01
+TITLE: Device location
+STATEMENT: For the live location function, the client shall use the device's location services.
+PRIORITY: Could
+SOURCE: INC §Campus orientation
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-01
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Software interfaces
+
+[REQUIREMENT]
+UID: IF-SW-01
+TITLE: iCalendar import
+STATEMENT: The system shall support the calendar formats iCalendar, webcal://, and CalDAV.
+PRIORITY: Must
+SOURCE: INC §Personal timetable, EL-6
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: IF-SW-02
+TITLE: iCalendar import
+STATEMENT: The system shall import calendars in all supported (IF-SW-01) formats.
+PRIORITY: Must
+SOURCE: INC §Personal timetable, EL-6
+VERIFICATION: Unit tests
+STATUS: Elicited
+RELATIONS:
+- TYPE: Parent
+  VALUE: IF-SW-01
+  ROLE: References
+
+[REQUIREMENT]
+UID: IF-SW-03
+TITLE: Rapla
+STATEMENT: The system shall import Rapla timetables via their iCalendar link.
+PRIORITY: Must
+SOURCE: INC §Personal timetable
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: IF-SW-04
+TITLE: Calendar export
+STATEMENT: The system shall export calendars in iCalendar format.
+PRIORITY: Should
+SOURCE: INC §Rooms, EL-6
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: IF-SW-05
+TITLE: Library system
+STATEMENT: The system shall send search and availability queries to the existing library system and display its responses.
+PRIORITY: Should
+SOURCE: EL-9
+VERIFICATION: Inspection
+STATUS: Elicited
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-09
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: IF-SW-06
+TITLE: University booking calendars
+STATEMENT: The system shall import and export room bookings from/to the university's existing calendars.
+PRIORITY: Should
+SOURCE: INC §Rooms
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: IF-SW-07
+TITLE: Authentication
+STATEMENT: User authentication should use the university's identity provider.
+PRIORITY: Should
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-04
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Communications interfaces
+
+[REQUIREMENT]
+UID: IF-COM-01
+TITLE: Encrypted transport
+STATEMENT: Sensitive information between client and backend shall be encrypted (TLS).
+PRIORITY: Must
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Draft
+NOTE: Sensitive information includes passwords, confidential files (such as personal files) and official documents
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: System features
+
+[[SECTION]]
+TITLE: User accounts, roles and permissions
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** Users sign in and receive rights according to their role. Laboratory might depend on a prior introduction and liability wager. Priority: Must.
+
+**Stimulus / response.** Administrator assigns the laboratory manager group → user gets laboratory management functions. Laboratory manager marks a student as allowed for a laboratory → student can book workstations there.
+<<<
+
+[REQUIREMENT]
+UID: FR-USR-01
+TITLE: Sign-in
+STATEMENT: The system shall require users to sign in before using personal functions (bookings, timetable).
+PRIORITY: Must
+SOURCE: RE
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-USR-02
+TITLE: Account management
+STATEMENT: Administrators shall be able to create, edit and deactivate user accounts.
+PRIORITY: Must
+SOURCE: UCD
+VERIFICATION: Unit tests
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-04
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: FR-USR-03
+TITLE: Roles
+STATEMENT: The system shall support the roles user, student, lecturer, laboratory manager and administrator.
+PRIORITY: Must
+SOURCE: INC §Intended users, RE
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-USR-04
+TITLE: Role inheritance
+STATEMENT: Lecturers shall have all student functions; laboratory managers shall have all lecturer functions.
+PRIORITY: Must
+SOURCE: INC §Intended users, EL-13
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-USR-05
+TITLE: Lab manager group
+STATEMENT: Administrators shall be able to assign the laboratory manager group to a user and remove it.
+PRIORITY: Must
+SOURCE: EL-13
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-USR-06
+TITLE: Lab permission flags
+STATEMENT: The system shall store per user and laboratory whether the user has completed the induction for that laboratory.
+PRIORITY: Must
+SOURCE: EL-5
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-USR-07
+TITLE: Assign lab permission
+STATEMENT: Laboratory managers shall be able to set and remove the induction flag of a user for their laboratories.
+PRIORITY: Must
+SOURCE: EL-5
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-03
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Rooms and availability
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** Users see which rooms are free in a period and filter by room type. Priority: Must.
+
+**Stimulus / response.** User selects a period and a room type → system lists the rooms, marks occupied ones and shows why they are occupied (lecture or reservation). Only laboratories can be booked by multiple people.
+<<<
+
+[REQUIREMENT]
+UID: FR-ROOM-01
+TITLE: Availability view
+STATEMENT: The system shall show the availability of rooms for a period selected by the user.
+PRIORITY: Must
+SOURCE: INC §Rooms
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-ROOM-02
+TITLE: Mark occupied rooms
+STATEMENT: The system shall mark rooms that are occupied in the selected period instead of hiding them.
+PRIORITY: Must
+SOURCE: EL-1
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-ROOM-03
+TITLE: Room type filter
+STATEMENT: The system shall allow filtering rooms by type; seminar room or laboratory.
+PRIORITY: Must
+SOURCE: EL-1
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-ROOM-04
+TITLE: Workstation availability
+STATEMENT: For laboratories, the system shall show the number of free workstations in the selected period.
+PRIORITY: Must
+SOURCE: EL-4
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-ROOM-05
+TITLE: Lectures block rooms
+STATEMENT: The system shall treat rooms used by a lecture as occupied.
+PRIORITY: Must
+SOURCE: EL-4
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-ROOM-06
+TITLE: Room master data
+STATEMENT: Administrators shall be able to create, edit and delete rooms with number, type, building, floor and, for laboratories, the number of workstations.
+PRIORITY: Must
+SOURCE: INC §Intended users, UCD
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-ROOM-07
+TITLE: Show room on map
+STATEMENT: From a room in the availability view, the user shall be able to open its location on the campus map.
+PRIORITY: Should
+SOURCE: INC §Campus orientation
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-ROOM-08
+TITLE: Navigation in buildins
+STATEMENT: The system won't provide the ability to navigate to the room or show navigation instructions otherwise.
+PRIORITY: Won't
+SOURCE: EL-2
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Room and laboratory reservations
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** Users reserve a whole seminar room or individual laboratory workstations. The system prevents conflicts and enforces the business rules in section 5.5. Priority: Must.
+
+**Stimulus / response.** User selects a free room or workstation and a time slot → system checks BR-01 to BR-04 → booking is stored and the slot becomes unavailable, or the booking is rejected with a reason.
+<<<
+
+[REQUIREMENT]
+UID: FR-BOOK-01
+TITLE: Book seminar room
+STATEMENT: Users shall be able to reserve a whole seminar room for a time slot.
+PRIORITY: Must
+SOURCE: EL-4
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-BOOK-02
+TITLE: Book lab workstation
+STATEMENT: Users shall be able to reserve one or more workstations in a laboratory for a time slot.
+PRIORITY: Must
+SOURCE: EL-4
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-BOOK-03
+TITLE: No double booking
+STATEMENT: The system shall reject a reservation that overlaps an existing reservation or lecture for the same room, or that exceeds the free workstations of a laboratory.
+PRIORITY: Must
+SOURCE: INC §Rooms
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-BOOK-04
+TITLE: Validate rules
+STATEMENT: The system shall reject a reservation that violates a business rule (BR-01 to BR-04).
+PRIORITY: Must
+SOURCE: EL-3, EL-5
+VERIFICATION: Unit tests
+STATUS: Elicited
+RELATIONS:
+- TYPE: Parent
+  VALUE: BR-01
+  ROLE: References
+- TYPE: Parent
+  VALUE: BR-02
+  ROLE: References
+- TYPE: Parent
+  VALUE: BR-03
+  ROLE: References
+- TYPE: Parent
+  VALUE: BR-04
+  ROLE: References
+
+[REQUIREMENT]
+UID: FR-BOOK-05
+TITLE: Lab permission check
+STATEMENT: The system shall only allow laboratory reservations for users with the induction flag for that laboratory.
+PRIORITY: Must
+SOURCE: EL-5
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-BOOK-06
+TITLE: Own reservations
+STATEMENT: Users shall be able to view and cancel their own reservations.
+PRIORITY: Must
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Draft
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-11
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: FR-BOOK-07
+TITLE: Manage lab bookings
+STATEMENT: Laboratory managers shall be able to view and cancel all reservations of their laboratories.
+PRIORITY: Must
+SOURCE: INC §Stakeholders
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-BOOK-08
+TITLE: Approve lab bookings
+STATEMENT: Laboratory reservations shall require approval by a laboratory manager before they become valid.
+PRIORITY: Could
+SOURCE: INC §Stakeholders
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-03
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: FR-BOOK-09
+TITLE: Lecture conflicts
+STATEMENT: If a lecture is added for a room that is already reserved, the system shall notify the affected users.
+PRIORITY: Should
+SOURCE: RE
+VERIFICATION: Unit tests
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-05
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: FR-BOOK-10
+TITLE: Calendar sync
+STATEMENT: Reservations shall be synchronised with the university's existing calendars (IF-SW-06).
+PRIORITY: Should
+SOURCE: INC §Rooms
+VERIFICATION: Inspection
+STATUS: Draft
+RELATIONS:
+- TYPE: Parent
+  VALUE: IF-SW-06
+  ROLE: References
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Campus map
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** A top-down map of the campus and its buildings shows where a location is. No routes are calculated (EL-2). Priority: Must.
+
+**Stimulus / response.** User searches for a room or office → map opens on the correct building and floor with a marker on the location.
+<<<
+
+[REQUIREMENT]
+UID: FR-MAP-01
+TITLE: Building plans
+STATEMENT: The system shall show a top-down map of each building floor with room numbers.
+PRIORITY: Must
+SOURCE: EL-2
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-MAP-02
+TITLE: Campus overview
+STATEMENT: The system shall show the campus buildings and their entrances.
+PRIORITY: Must
+SOURCE: INC §Campus orientation
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-MAP-03
+TITLE: Floor selection
+STATEMENT: Users shall be able to switch between the floors of a building.
+PRIORITY: Must
+SOURCE: INC §Campus orientation
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-MAP-04
+TITLE: Location search
+STATEMENT: Users shall be able to search for locations (rooms, offices) by name or number.
+PRIORITY: Must
+SOURCE: EL-2
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-MAP-05
+TITLE: Markers
+STATEMENT: The map shall place a marker on a searched location.
+PRIORITY: Must
+SOURCE: EL-2
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-MAP-06
+TITLE: Room references
+STATEMENT: Room references in other parts of the application (timetable, directory, reservations) should open the corresponding location on the map.
+PRIORITY: Could
+SOURCE: INC §Campus orientation
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-MAP-07
+TITLE: Live location
+STATEMENT: The system should show the user's current position on the campus map.
+PRIORITY: Could
+SOURCE: INC §Campus orientation, UCD
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-01
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: FR-MAP-08
+TITLE: Map data
+STATEMENT: Administrators shall be able to maintain buildings, floors and floor plans.
+PRIORITY: Must
+SOURCE: RE, A-01
+VERIFICATION: Inspection
+STATUS: Draft
+RELATIONS:
+- TYPE: Parent
+  VALUE: A-01
+  ROLE: References
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: People directory
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** A directory of teaching staff with contact data, offices and consultation hours. Priority: directory Must
+
+**Stimulus / response.** Student opens a lecturer's profile → sees contact data and role (if also laboratory manager).
+<<<
+
+[REQUIREMENT]
+UID: FR-PPL-01
+TITLE: Directory
+STATEMENT: The system shall provide a directory of professors, lecturers and teaching assistants with institutional email address, office and consultation hours.
+PRIORITY: Must
+SOURCE: INC §People
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-PPL-02
+TITLE: Directory search
+STATEMENT: Users shall be able to search the directory by name.
+PRIORITY: Must
+SOURCE: INC §People, RE
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-PPL-03
+TITLE: Office on map
+STATEMENT: From a profile, users shall be able to open the office location on the campus map.
+PRIORITY: Should
+SOURCE: INC §People
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-PPL-04
+TITLE: Maintain own profile
+STATEMENT: Lecturers shall be able to maintain their own contact information and consultation times.
+PRIORITY: Must
+SOURCE: INC §People
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-PPL-05
+TITLE: Consultation slots
+STATEMENT: Lecturers shall be able to define consultation slots.
+PRIORITY: Should
+SOURCE: INC §People
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-PPL-06
+TITLE: Published vs. confirmed
+STATEMENT: The system shall distinguish published consultation hours from confirmed individual appointments.
+PRIORITY: Should
+SOURCE: INC §Problem statement
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-14
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Personal timetable
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** Users import their timetable and add personal entries. Entries link to rooms and lecturers. Priority: Must.
+
+**Stimulus / response.** User enters a Rapla or iCalendar link → system imports the entries → entries appear in the timetable with links to room and lecturer.
+<<<
+
+[REQUIREMENT]
+UID: FR-TT-01
+TITLE: Import timetable
+STATEMENT: Users shall be able to import a timetable from a Rapla link or supported calendars (IF-SW-01) feed.
+PRIORITY: Must
+SOURCE: INC §Personal timetable, EL-13
+VERIFICATION: Unit tests
+STATUS: Elicited
+RELATIONS:
+- TYPE: Parent
+  VALUE: IF-SW-01
+  ROLE: References
+
+[REQUIREMENT]
+UID: FR-TT-02
+TITLE: Standard formats
+STATEMENT: The import shall accept any calendar in any supported (IF-SW-01) format.
+PRIORITY: Should
+SOURCE: EL-6
+VERIFICATION: Unit tests
+STATUS: Elicited
+RELATIONS:
+- TYPE: Parent
+  VALUE: IF-SW-01
+  ROLE: References
+
+[REQUIREMENT]
+UID: FR-TT-03
+TITLE: Feed refresh
+STATEMENT: Imported feeds shall be updated periodically.
+PRIORITY: Should
+SOURCE: RE
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-TT-04
+TITLE: Personal entries
+STATEMENT: Users shall be able to add, edit and remove personal timetable entries.
+PRIORITY: Must
+SOURCE: INC §Personal timetable
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-TT-05
+TITLE: Link to room
+STATEMENT: A timetable entry with a room shall link to that room on the map.
+PRIORITY: Should
+SOURCE: INC §Personal timetable
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-TT-06
+TITLE: Link to lecturer
+STATEMENT: A timetable entry with a lecturer shall link to the lecturer's directory profile.
+PRIORITY: Should
+SOURCE: INC §Personal timetable
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-TT-07
+TITLE: Own items in timetable
+STATEMENT: The timetable shall also show the user's reservations and consultation appointments.
+PRIORITY: Should
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-14
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: FR-TT-08
+TITLE: Export
+STATEMENT: Users shall be able to export their timetable in iCalendar format.
+PRIORITY: Could
+SOURCE: UCD, RE
+VERIFICATION: Inspection
+STATUS: Draft
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Assignments, deadlines and milestones
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** Lecturers publish assignments with deadlines and milestones; users see them next to their timetable. Priority: Must.
+
+**Stimulus / response.** Lecturer creates an assignment with milestones → affected students see the deadlines in their overview.
+<<<
+
+[REQUIREMENT]
+UID: FR-DL-01
+TITLE: Create assignment
+STATEMENT: Lecturers shall be able to create assignments with a title, description and final deadline.
+PRIORITY: Must
+SOURCE: INC §Deadlines
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-DL-02
+TITLE: Milestones
+STATEMENT: Lecturers shall be able to define several milestones with their own deadlines for one assignment.
+PRIORITY: Must
+SOURCE: INC §Deadlines
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-DL-03
+TITLE: Edit assignment
+STATEMENT: Lecturers shall be able to edit and delete their assignments and milestones.
+PRIORITY: Must
+SOURCE: UCD
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-DL-04
+TITLE: Audience
+STATEMENT: Lecturers shall be able to define which students an assignment applies to.
+PRIORITY: Must
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-07
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: FR-DL-05
+TITLE: Deadline overview
+STATEMENT: Students and teaching staff shall see a central overview of all deadlines and milestones that apply to them.
+PRIORITY: Must
+SOURCE: INC §Deadlines
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: FR-DL-06
+TITLE: Deadlines with timetable
+STATEMENT: Deadlines shall be viewable alongside the personal timetable.
+PRIORITY: Should
+SOURCE: INC §Deadlines
+VERIFICATION: Inspection
+STATUS: Draft
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Library
+
+[TEXT]
+STATEMENT: >>>
+**Description and priority.** Own search UI on top of the existing library system. Priority: Should.
+
+**Stimulus / response.** User enters a search term → system queries the library system → results with availability are shown.
+<<<
+
+[REQUIREMENT]
+UID: FR-LIB-01
+TITLE: Book search
+STATEMENT: Users shall be able to search for books within CampusNavigator.
+PRIORITY: Should
+SOURCE: INC §Library, EL-9
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-LIB-02
+TITLE: Availability
+STATEMENT: The system shall show the availability of a book as provided by the library system.
+PRIORITY: Should
+SOURCE: EL-8
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-LIB-03
+TITLE: No own catalogue
+STATEMENT: The system shall not store its own copy of the library catalogue.
+PRIORITY: Should
+SOURCE: EL-9
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: FR-LIB-04
+TITLE: Modifiability
+STATEMENT: The implementation shall be modifiable to support future different library systems.
+PRIORITY: Should
+SOURCE: EL-9, EL-12, RE
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Other non-functional requirements
+
+[[SECTION]]
+TITLE: Performance requirements
+
+[TEXT]
+STATEMENT: >>>
+Values are proposals by the RE team (TBD-10).
+<<<
+
+[REQUIREMENT]
+UID: NFR-PERF-01
+TITLE: Availability query
+STATEMENT: Room availability for one day shall be displayed within 5 s under normal network conditions.
+PRIORITY: Should
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: NFR-PERF-02
+TITLE: Booking response
+STATEMENT: The result of a reservation request shall be shown within 5 s.
+PRIORITY: Should
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: NFR-PERF-03
+TITLE: Concurrent bookings
+STATEMENT: Concurrent reservation requests for the same slot shall never result in more than one confirmed reservation.
+PRIORITY: Must
+SOURCE: RE
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Safety requirements
+
+[TEXT]
+STATEMENT: >>>
+No safety-critical functions. Not applicable.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Security and privacy requirements
+
+[REQUIREMENT]
+UID: NFR-SEC-01
+TITLE: Role-based access
+STATEMENT: Every function shall be restricted to the roles listed in section 2.3.
+PRIORITY: Must
+SOURCE: INC §Intended users
+VERIFICATION: Unit tests
+STATUS: Draft
+
+[REQUIREMENT]
+UID: NFR-SEC-02
+TITLE: Private entries
+STATEMENT: Personal timetable entries shall be visible only to their owner, including towards administrators.
+PRIORITY: Must
+SOURCE: EL-7
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-15
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: NFR-SEC-03
+TITLE: Student data
+STATEMENT: Lecturers and administrators shall only see student data that their function requires.
+PRIORITY: Must
+SOURCE: EL-13
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-06
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: NFR-SEC-04
+TITLE: Location data
+STATEMENT: The live location shall only be determined after the user's consent and shall not be stored on the server.
+PRIORITY: Must
+SOURCE: INC §Stakeholders
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-01
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: NFR-SEC-05
+TITLE: Directory data
+STATEMENT: The directory shall only contain institutional contact data.
+PRIORITY: Must
+SOURCE: INC §People
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: NFR-SEC-06
+TITLE: Accounts
+STATEMENT: Accounts shall only be created with university credentials and not using personal emails.
+PRIORITY: Must
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Open
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-04
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Software quality attributes
+
+[REQUIREMENT]
+UID: NFR-USE-01
+TITLE: Quick orientation
+STATEMENT: A user new to the campus shall be able to locate a given room on the map in no more than 3 interactions from the start screen.
+PRIORITY: Should
+SOURCE: INC §Campus orientation, EL-2
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: NFR-POR-01
+TITLE: Mobile platform
+STATEMENT: The client shall run on smartphones (platform TBD-12).
+PRIORITY: Must
+SOURCE: EL-11
+VERIFICATION: Inspection
+STATUS: Elicited
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-12
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: NFR-POR-02
+TITLE: Further platforms
+STATEMENT: Business logic shall be separated from the platform-specific UI so that further platforms can be added.
+PRIORITY: Should
+SOURCE: EL-11
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: NFR-ADA-01
+TITLE: Multiple universities
+STATEMENT: University-specific data (buildings, rooms, floor plans, opening hours, people, external system links) shall be configurable without code changes.
+PRIORITY: Must
+SOURCE: EL-12
+VERIFICATION: Inspection
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: NFR-ADA-02
+TITLE: Multiple universities 2
+STATEMENT: Connection to university endpoints should be abstracted such that adding different architectures requires only a translation layer.
+PRIORITY: Should
+SOURCE: EL-12, RE
+VERIFICATION: Inspection
+STATUS: Draft
+
+[REQUIREMENT]
+UID: NFR-MNT-01
+TITLE: Testability
+STATEMENT: Booking rules (BR-01 to BR-04) shall be implemented so that they can be tested without UI or external systems.
+PRIORITY: Should
+SOURCE: RE
+VERIFICATION: Inspection
+STATUS: Draft
+RELATIONS:
+- TYPE: Parent
+  VALUE: BR-01
+  ROLE: References
+- TYPE: Parent
+  VALUE: BR-02
+  ROLE: References
+- TYPE: Parent
+  VALUE: BR-03
+  ROLE: References
+- TYPE: Parent
+  VALUE: BR-04
+  ROLE: References
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Business rules
+
+[REQUIREMENT]
+UID: BR-01
+TITLE: Time limit
+STATEMENT: A reservation shall not exceed 24 hours.
+PRIORITY: Must
+SOURCE: EL-3
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: BR-02
+TITLE: Opening hours
+STATEMENT: Reservations shall lie within the opening hours of the university.
+PRIORITY: Must
+SOURCE: EL-3
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: BR-03
+TITLE: Booking unit
+STATEMENT: Laboratories are booked per workstation. Seminar rooms are booked as a whole.
+PRIORITY: Must
+SOURCE: EL-4
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[REQUIREMENT]
+UID: BR-04
+TITLE: Laboratory induction
+STATEMENT: Only users with the induction flag for a laboratory may book it.
+PRIORITY: Must
+SOURCE: EL-5
+VERIFICATION: Unit tests
+STATUS: Elicited
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Other requirements
+
+[TEXT]
+STATEMENT: >>>
+None so far.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: Appendix A: Glossary
+
+[TEXT]
+STATEMENT: >>>
+| Term | Definition |
+|---|---|
+| Rapla | Resource and timetable planning system used by the DHBW, which supports iCalendar exports|
+| iCalendar | Standard calendar data format (RFC 5545, `.ics`) |
+| Induction flag | Marker that a user has completed the safety induction for a laboratory |
+| Milestone | Intermediate deadline of an assignment |
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: Appendix B: Analysis models
+
+[[SECTION]]
+LEVEL: None
+TITLE: B.1 Use-case diagram (refined)
+
+[TEXT]
+STATEMENT: >>>
+Suggested changes towards the initial diagram based on elicitation results: role inheritance (EL-13), laboratory manager added (EL-13), students may import their own calendar (EL-13), "Navigate to a room" replaced by "Find location on map" (EL-2), grades left out pending TBD-02, library import/export replaced by a query interface (EL-9), consultation appointment booking left out pending TBD-14.
+
+```plantuml
+@startuml
+left to right direction
+actor User <<abstract>>
+actor Student
+actor Lecturer
+actor "Laboratory Manager" as LabMgr
+actor Administrator as Admin
+actor "Library System" as Lib <<system>>
+actor "Rapla / Calendar" as Cal <<system>>
+
+Student --|> User
+Admin --|> User
+Lecturer --|> Student
+LabMgr --|> Lecturer
+
+rectangle CampusNavigator {
+  usecase "View room availability" as UC1
+  usecase "Book room / workstation" as UC2
+  usecase "Find location on map" as UC3
+  usecase "View directory profile" as UC4
+  usecase "Manage timetable" as UC6
+  usecase "Import calendar" as UC7
+  usecase "View deadlines" as UC8
+  usecase "Search library" as UC9
+  usecase "Maintain own profile" as UC10
+  usecase "Manage assignments and milestones" as UC11
+  usecase "Manage lab bookings and inductions" as UC12
+  usecase "Manage users and roles" as UC13
+  usecase "Manage rooms and campus data" as UC14
+}
+
+' Baseline for every signed-in user
+User --> UC1
+User --> UC3
+User --> UC4
+User --> UC6
+User --> UC9
+
+' Student and inheriting roles
+Student --> UC2
+Student --> UC8
+
+Lecturer --> UC10
+Lecturer --> UC11
+LabMgr --> UC12
+Admin --> UC13
+Admin --> UC14
+UC6 ..> UC7 : <<include>>
+UC7 --> Cal
+UC9 --> Lib
+UC2 ..> UC1 : <<include>>
+@enduml
+```
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: B.2 Detailed use cases
+
+[USE_CASE]
+UID: UC2
+TITLE: Book room / workstation
+ACTOR: Student (and inheriting roles)
+PRECONDITION: User is signed in.
+TRIGGER: User selects a free room or laboratory in the availability view.
+MAIN_FLOW: >>>
+1. User selects room, date and time slot (and number of workstations for laboratories).
+2. System checks overlap with lectures and reservations (FR-BOOK-03) and the business rules BR-01 to BR-04.
+3. System stores the reservation and shows a confirmation.
+4. The slot is shown as occupied to other users.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- 2a. A check fails: system rejects the request and shows the reason (IF-UI-02).
+- 2b. Laboratory without induction flag: system rejects the request (FR-BOOK-05).
+<<<
+POSTCONDITION: Reservation stored and visible in the user's timetable (FR-TT-07).
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-BOOK-01
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-BOOK-02
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-BOOK-03
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-BOOK-04
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-BOOK-05
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-BOOK-06
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: BR-01
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: BR-02
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: BR-03
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: BR-04
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: NFR-PERF-03
+  ROLE: Covers
+
+[USE_CASE]
+UID: UC7
+TITLE: Import calendar
+ACTOR: User (and inheriting roles)
+PRECONDITION: User is signed in.
+TRIGGER: User enters a Rapla link or iCalendar URL.
+MAIN_FLOW: >>>
+1. System fetches the feed.
+2. System parses the entries and links rooms and lecturers where they can be matched.
+3. Entries appear in the timetable.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- 1a. Feed not reachable or not valid iCalendar: system shows an error and imports nothing.
+- 2a. Room or lecturer not found: entry is imported without a link.
+<<<
+POSTCONDITION: Feed is stored and refreshed periodically (FR-TT-03).
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-TT-01
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-TT-02
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-TT-03
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-TT-05
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: FR-TT-06
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: IF-SW-01
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: IF-SW-02
+  ROLE: Covers
+- TYPE: Parent
+  VALUE: IF-SW-03
+  ROLE: Covers
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: Appendix C: To be determined
+
+[TBD]
+UID: TBD-01
+TITLE: Is the live location in scope for release 1? Outdoor GPS only, or also indoors?
+BACKGROUND: In the Inception Document and the use-case diagram, not discussed in elicitation.
+
+[TBD]
+UID: TBD-02
+TITLE: Are grades in scope?
+AFFECTS_SECTIONS: 1.3 Product scope
+BACKGROUND: "View Grade" and "Import/Export Grades" appear in the initial use-case diagram but not in the text.
+
+[TBD]
+UID: TBD-03
+TITLE: With the induction flag, is a laboratory booking valid immediately, or does it still need approval by a laboratory manager? Who sets the flag?
+BACKGROUND: Inception Document: lab managers approve bookings. Elicitation: flags enable booking.
+
+[TBD]
+UID: TBD-04
+TITLE: Are accounts created by administrators, or does sign-in use the university's identity provider (SSO)?
+BACKGROUND: Diagram shows "Create User Account".
+
+[TBD]
+UID: TBD-05
+TITLE: What happens to an existing reservation if a lecture is scheduled in the same room later?
+BACKGROUND: Elicitation distinguishes lectures and reservations but not their priority.
+
+[TBD]
+UID: TBD-06
+TITLE: Which student information may lecturers and administrators see?
+BACKGROUND: Elicitation note on the use-case diagram is ambiguous; the text of the Inception Document is to be used as the reference.
+
+[TBD]
+UID: TBD-07
+TITLE: How is the audience of an assignment defined (course, class, group)?
+BACKGROUND: Not covered in elicitation.
+
+[TBD]
+UID: TBD-08
+TITLE: Are teaching assistants a separate user class with own rights?
+AFFECTS_SECTIONS: 2.3
+BACKGROUND: Listed in the directory, not in the user roles.
+
+[TBD]
+UID: TBD-09
+TITLE: Which interface does the existing library system offer?
+BACKGROUND: Needed for feasibility.
+
+[TBD]
+UID: TBD-10
+TITLE: Are the proposed performance values acceptable?
+AFFECTS_SECTIONS: 5.1
+BACKGROUND: Proposed by the RE team.
+
+[TBD]
+UID: TBD-11
+TITLE: Can reservations and appointments be cancelled, and until when?
+BACKGROUND: Not covered in elicitation.
+
+[TBD]
+UID: TBD-12
+TITLE: Android, iOS or both for mvp?
+BACKGROUND: Elicitation: mobile app first, multiplatform in mind.
+
+[TBD]
+UID: TBD-13
+TITLE: User interface language(s)?
+BACKGROUND: Not discussed.
+
+[TBD]
+UID: TBD-14
+TITLE: Should users be able to book appointments with lecturers / laboratory managers in the app?
+AFFECTS_SECTIONS: 4.5 People directory
+BACKGROUND: Removed by the RE team on 25.11. pending a scope decision.
+
+[TBD]
+UID: TBD-15
+TITLE: May anyone besides the owner, including administrators, see private timetable entries?
+BACKGROUND: Elicitation question on data protection (EL-7) was not answered.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: Appendix D: Requirement history
+
+[TEXT]
+STATEMENT: >>>
+Discussions and decisions per requirement. New entries are added after each meeting with Team 9 or after this document changed.
+
+| Date | Requirement(s) / Location | Discussion | Decision | Meeting |
+|---|---|---|---|---|
+| 23.11.2026 | FR-ROOM-02, FR-ROOM-03 | Show only free rooms or offer a filter? | Mark occupied rooms; filter by seminar room and laboratory. | Elicitation 1 |
+| 23.11.2026 | FR-MAP-01 to FR-MAP-05, scope | What does "quick orientation" mean: street-view images, top-down map with path, or directions? | Top-down building plan with room numbers and markers on searchable locations; no route calculation. | Elicitation 1 |
+| 23.11.2026 | BR-01, BR-02, IF-UI-02 | Limits on booking duration or frequency? | 24 h limit, within opening hours, invalid bookings rejected immediately in the UI. Meaning of the 24 h limit still open at that point. | Elicitation 1 |
+| 23.11.2026 | FR-BOOK-01, FR-BOOK-02, BR-03, IF-UI-03 | Whole rooms or individual seats? | Laboratories per workstation, seminar rooms as a whole; lectures and reservations are distinguished. | Elicitation 1 |
+| 23.11.2026 | FR-USR-06, FR-BOOK-05, BR-04 | Students without induction must not enter laboratories. | User flags assigned after induction enable laboratory booking. | Elicitation 1 |
+| 23.11.2026 | FR-TT-02, IF-SW-01, IF-SW-02, IF-SW-04 | Only iCalendar and Rapla, or also e.g. Google Calendar? | Support standardised formats. | Elicitation 1 |
+| 23.11.2026 | NFR-SEC-02 | Should private entries be hidden from others, including admins? | No answer yet (TBD-15). | Elicitation 1 |
+| 23.11.2026 | FR-LIB-01 to FR-LIB-03, C-01 | Physical or online availability? New search portal or existing one? | Reuse the existing system; own UI that sends requests to it. | Elicitation 1 |
+| 23.11.2026 | Scope | May students upload and publish formula collections? | No. | Elicitation 1 |
+| 23.11.2026 | NFR-POR-01, NFR-POR-02 | Target platform? | Mobile app as main focus, multiplatform in mind. | Elicitation 1 |
+| 23.11.2026 | NFR-ADA-01 | Only for the DHBW? | Should work for several universities, DHBW as the concrete example. | Elicitation 1 |
+| 23.11.2026 | FR-USR-04, FR-USR-05, FR-TT-01, NFR-SEC-03 | Use-case diagram: missing permissions for lecturers and admins, laboratory managers missing, students cannot import calendars. | Text of the Inception Document is the reference; laboratory managers become a separate assignable user group; students can import calendars. | Elicitation 1 |
+| 25.11.2026 | NFR-PERF-01, NFR-PERF-02 | Softening | Required time raised to 5 s (from 2 s). | RE |
+| 25.11.2026 | NFR-ADA-02 | Added | Added to further specify FR-LIB-04 "modifiability". | RE |
+| 25.11.2026 | 4.5 People directory | Appointments removed | Appointments with lecturers removed from 4.5 and added as a TBD question (scope) for the deadline 30.11.2026. | RE |
+| 26.11.2026 | 2.3 User classes, 5.3 Security and privacy, 5.4 Software quality attributes, Appendix B | Added | Abstract user class "User" added as the baseline assigned to everyone. | RE |
+| 26.11.2026 | Sources, cross-references, Appendix C | Review of sources and references | Sources and statuses corrected where the elicitation did not support them; TBD references updated to the new numbering; TBD-15 re-added for NFR-SEC-02; duplicate ID NFR-SEC-05 (Accounts) renamed to NFR-SEC-06. | RE |
+| 26.11.2026 | Appendix B.1 | Use-case diagram aligned with the removal of appointments | "Book consultation appointment" removed from the diagram, "Maintain own profile and consultation slots" renamed to "Maintain own profile" (TBD-14). | RE |
+<<<
+
+[[/SECTION]]

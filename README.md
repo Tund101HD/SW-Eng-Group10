@@ -21,10 +21,36 @@ In this project every team has two roles:
 │   ├── SRS_DHBW_Coach_v0.2.md                SRS by the RE team, v0.2 with our client review
 │   ├── RE-Doc_04_Requirements_List_v0.3.md   requirements list as received from the RE team
 │   └── RE-Doc_04_Requirements_List_v0.4.md   requirements list v0.4 with our client review
-└── Developer - CampusNavigator/
-    ├── CampusNavigator_Inception_Document.pdf   Inception Document by Team 9
-    └── SRS_CampusNavigator.md                   our SRS for CampusNavigator
+├── Developer - CampusNavigator/
+│   ├── CampusNavigator_Inception_Document.pdf   Inception Document by Team 9
+│   ├── SRS_CampusNavigator.sdoc                 our SRS for CampusNavigator (StrictDoc, source of truth)
+│   └── SRS_CampusNavigator.md                   frozen Markdown version 0.2 (rev.), before the StrictDoc migration
+├── strictdoc_config.py     StrictDoc project config (only *.sdoc files are documents)
+├── requirements-docs.txt   pinned StrictDoc version for local builds, CI and Zerops
+├── zerops.yaml             Zerops build/deploy of the HTML export (service "srs")
+├── zerops-import.yaml      one-time Zerops project creation
+└── .github/workflows/strictdoc.yml   CI: export must succeed on every push and PR
 ```
+
+## Working with the SRS (StrictDoc)
+
+The CampusNavigator SRS lives in `SRS_CampusNavigator.sdoc`. Every requirement, constraint, assumption, TBD and use case is a node with a fixed `UID`. Links between them are `RELATIONS` and are checked on every build:
+
+| Role | From → to | Meaning |
+|---|---|---|
+| `References` | requirement → requirement / BR / C / A | statement or source refers to the other node |
+| `Pending` | requirement / C / A → TBD | depends on an open question in Appendix C |
+| `Covers` | use case → requirement | use case realises the requirement |
+
+Field text uses Markdown. Change requirements in a branch and open a pull request. The diff of the `.sdoc` file is the change log of the requirements.
+
+```sh
+pip install -r requirements-docs.txt
+strictdoc export . --formats html --output-dir output   # static HTML in output/html
+strictdoc server .                                       # local web editor on http://127.0.0.1:5111
+```
+
+Do not expose `strictdoc server` to the internet; the published version on Zerops is the read-only HTML export.
 
 ## Version history
 
@@ -50,5 +76,6 @@ Overview page in YouTrack: [Client - DHBW Coach (DHBW-A-144)](https://lucaperri.
 | SRS | 0.1 | 24.11.2026 | DHBWLingo (RE) | First draft from the Inception Document and elicitation session 1 | – | – |
 | SRS | 0.2 | 25.11.2026 | DHBWLingo (RE) | Verification and performance requirements softened, appointment booking removed (now TBD-14) | [MD](Developer%20-%20CampusNavigator/SRS_CampusNavigator.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
 | SRS | 0.2 (rev.) | 26.11.2026 | DHBWLingo (RE) | Abstract user class "User" added, sources and TBD references reviewed, use-case diagram aligned (see Appendix D) | [MD](Developer%20-%20CampusNavigator/SRS_CampusNavigator.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
+| SRS | 0.2 (rev.) | 30.11.2026 | DHBWLingo (RE) | Migrated to StrictDoc. Content unchanged; references, open TBDs and use-case coverage are now explicit relations | [SDOC](Developer%20-%20CampusNavigator/SRS_CampusNavigator.sdoc) | – |
 
 Project overview (timeline, grading, phase checklist): [SWE Project Part I (DHBW-A-140)](https://lucaperri.youtrack.cloud/articles/DHBW-A-140).
