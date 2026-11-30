@@ -20,21 +20,27 @@ In this project every team has two roles:
 │   ├── DHBW_Coach_Inception_Document.pdf     our Inception Document (project exchange 24.11.2026)
 │   ├── SRS_DHBW_Coach_v0.2.md                SRS by the RE team, v0.2 with our client review
 │   ├── RE-Doc_04_Requirements_List_v0.3.md   requirements list as received from the RE team
-│   └── RE-Doc_04_Requirements_List_v0.4.md   requirements list v0.4 with our client review
+│   ├── RE-Doc_04_Requirements_List_v0.4.md   requirements list v0.4 with our client review (frozen, before the StrictDoc migration)
+│   └── RE-Doc_04_Requirements_List.sdoc      requirements list from v0.4 on (StrictDoc)
 ├── Developer - CampusNavigator/
 │   ├── CampusNavigator_Inception_Document.pdf   Inception Document by Team 9
 │   ├── SRS_CampusNavigator.sdoc                 our SRS for CampusNavigator (StrictDoc, source of truth)
 │   └── SRS_CampusNavigator.md                   frozen Markdown version 0.2 (rev.), before the StrictDoc migration
+├── scripts/build-docs.sh   builds both documents into output/site
+├── site/index.html         landing page of the published site
+├── tools/                  one-off Markdown → .sdoc converters (for re-importing a new version from the other team)
 ├── strictdoc_config.py     StrictDoc project config (only *.sdoc files are documents)
 ├── requirements-docs.txt   pinned StrictDoc version for local builds, CI and Zerops
-├── zerops.yaml             Zerops build/deploy of the HTML export (service "srs")
+├── zerops.yaml             Zerops build/deploy of the HTML site (service "srs")
 ├── zerops-import.yaml      one-time Zerops project creation
-└── .github/workflows/strictdoc.yml   CI: export must succeed on every push and PR
+└── .github/workflows/strictdoc.yml   CI: the build must succeed on every push and PR
 ```
 
-## Working with the SRS (StrictDoc)
+## Working with the requirements (StrictDoc)
 
-The CampusNavigator SRS lives in `SRS_CampusNavigator.sdoc`. Every requirement, constraint, assumption, TBD and use case is a node with a fixed `UID`. Links between them are `RELATIONS` and are checked on every build:
+Both documents are StrictDoc files. Every requirement, assumption, TBD and use case is a node with a fixed `UID`. Links between them are `RELATIONS` and are checked on every build. Field text uses Markdown. Change requirements in a branch and open a pull request. The diff of the `.sdoc` file is the change log of the requirements.
+
+**CampusNavigator (`SRS_CampusNavigator.sdoc`)**
 
 | Role | From → to | Meaning |
 |---|---|---|
@@ -42,13 +48,25 @@ The CampusNavigator SRS lives in `SRS_CampusNavigator.sdoc`. Every requirement, 
 | `Pending` | requirement / C / A → TBD | depends on an open question in Appendix C |
 | `Covers` | use case → requirement | use case realises the requirement |
 
-Field text uses Markdown. Change requirements in a branch and open a pull request. The diff of the `.sdoc` file is the change log of the requirements.
+**DHBW Coach (`RE-Doc_04_Requirements_List.sdoc`)**
+
+| Role | From → to | Meaning |
+|---|---|---|
+| `References` | requirement → requirement | statement or acceptance criterion refers to the other requirement |
+| `Pending` (shown as "Used in" on the TBD) | requirement → TBD | taken from the "Used in" column of the TBD list (§5) |
+
+TBD numbers mentioned inside the requirement text are stale (see §5.1 item 1) and are not links.
+
+The two documents are built as **separate StrictDoc projects**, because both use IDs like `A-01` and `TBD-01` and StrictDoc requires unique UIDs per project. Do not run `strictdoc export .` from the repository root; use the script:
 
 ```sh
 pip install -r requirements-docs.txt
-strictdoc export . --formats html --output-dir output   # static HTML in output/html
-strictdoc server .                                       # local web editor on http://127.0.0.1:5111
+sh scripts/build-docs.sh                                                  # static site in output/site
+strictdoc server "Developer - CampusNavigator" --config strictdoc_config.py   # local editor on http://127.0.0.1:5111
+strictdoc server "Client - DHBW Coach" --config strictdoc_config.py
 ```
+
+On Windows PowerShell, run the script from Git Bash or call `.venv\Scripts\strictdoc.exe` directly (script execution is blocked by the default policy).
 
 Do not expose `strictdoc server` to the internet; the published version on Zerops is the read-only HTML export.
 
@@ -65,6 +83,7 @@ The YouTrack links point to Luca's YouTrack knowledge base, so you need access t
 | SRS | 0.2 | 28.11.2026 | DHBWLingo (client) | "Status" and "Notes" columns added to all tables, first client review. Open: C-001, FR-013, NFR-004, NFR-005, Moodle interface, KL-001, KL-003, KL-004, KL-006 | [MD](Client%20-%20DHBW%20Coach/SRS_DHBW_Coach_v0.2.md) | [DHBW-A-145](https://lucaperri.youtrack.cloud/articles/DHBW-A-145) |
 | Requirements List (RE-Doc 04) | 0.3 | 27.11.2026 | TeamDHBP (RE) | All requirements revised. Replaces the SRS above, which was outdated. Received under the file name `..._v0.2.md` | [MD](Client%20-%20DHBW%20Coach/RE-Doc_04_Requirements_List_v0.3.md) | – |
 | Requirements List (RE-Doc 04) | 0.4 | 30.11.2026 | DHBWLingo (client) | TBD-01 to TBD-08 answered, TBD-09 scoring rule added, open items in §5.1, v0.2 clarification points carried over in §5.2 | [MD](Client%20-%20DHBW%20Coach/RE-Doc_04_Requirements_List_v0.4.md) | [DHBW-A-146](https://lucaperri.youtrack.cloud/articles/DHBW-A-146) |
+| Requirements List (RE-Doc 04) | 0.4 | 30.11.2026 | DHBWLingo (client) | Migrated to StrictDoc. Content unchanged; TBD "Used in" links and cross-references between requirements are now explicit relations | [SDOC](Client%20-%20DHBW%20Coach/RE-Doc_04_Requirements_List.sdoc) | – |
 
 Overview page in YouTrack: [Client - DHBW Coach (DHBW-A-144)](https://lucaperri.youtrack.cloud/articles/DHBW-A-144).
 

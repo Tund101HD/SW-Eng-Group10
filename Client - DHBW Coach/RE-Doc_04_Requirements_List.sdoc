@@ -1,0 +1,1363 @@
+[DOCUMENT]
+TITLE: DHBW Coach – Requirements List v0.4
+VERSION: 0.4 – 30.11.2026 – reviewed by the customer (Team DHBWLingo). Decisions on the TBD list, open items in §5.1
+OPTIONS:
+  MARKUP: Markdown
+  VIEW_STYLE: Table
+  NODE_IN_TOC: False
+  DEFAULT_VIEW: Requirements_List
+METADATA:
+  RE_phase: Elaboration → Specification (Section IV F40, F45)
+  Input: Candidate requirements C-01 … C-64 (RE-Doc 02), conflicts K-xx and open questions Q-xx (RE-Doc 03)
+  Requirement_status: `proposed`. Not yet negotiated or validated with Team DHBWLingo.
+VIEWS:
+- ID: Requirements_List
+  NAME: Requirements list
+  TAGS:
+  - OBJECT_TYPE: SECTION
+    VISIBLE_FIELDS:
+    - NAME: TITLE
+  - OBJECT_TYPE: TEXT
+    VISIBLE_FIELDS:
+    - NAME: STATEMENT
+  - OBJECT_TYPE: REQUIREMENT
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: STATEMENT
+    - NAME: CLASS
+    - NAME: PRIO
+    - NAME: SOURCE
+    - NAME: ACCEPTANCE_CRITERION
+  - OBJECT_TYPE: ASSUMPTION
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: STATEMENT
+  - OBJECT_TYPE: TBD
+    VISIBLE_FIELDS:
+    - NAME: UID
+    - NAME: TITLE
+    - NAME: RELATED
+    - NAME: NOTES
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: TEXT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: CLASS
+    TYPE: String
+    REQUIRED: False
+  - TITLE: PRIO
+    TYPE: SingleChoice(H, M, L)
+    REQUIRED: True
+  - TITLE: SOURCE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: ACCEPTANCE_CRITERION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: References
+    REVERSE_ROLE: Referenced by
+  - TYPE: Parent
+    ROLE: Pending
+    REVERSE_ROLE: Used in
+- TAG: ASSUMPTION
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: TBD
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RELATED
+    TYPE: String
+    REQUIRED: False
+  - TITLE: NOTES
+    TYPE: String
+    REQUIRED: False
+
+[[SECTION]]
+LEVEL: None
+TITLE: Revision History
+
+[TEXT]
+STATEMENT: >>>
+| Name | Date | Reason For Changes | Changes | Version |
+|---|---|---|---|---|
+| TeamDHBP (Development) | 27.11.2026 | Revised all requirements | All requirements revised | 0.3 |
+| DHBWLingo (Customer) | 30.11.2026 | Customer review of the TBD list. Requirements themselves left unchanged; the RE team updates them after agreement. | TBD-01 to TBD-08 answered (§5), TBD-09 scoring rule added (§5), open items and contradictions listed in §5.1 | 0.4 |
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 0. Conventions
+
+[TEXT]
+STATEMENT: >>>
+- **Abstraction level:** software requirements (Section IV F17). Each feature starts with a short description of the user goal (user level).
+- **Order:** same as the SRS. §1 = SRS ch. 3.1 (user interfaces), §2 = SRS ch. 4 (system features 4.1–4.11), §3 = SRS ch. 2.5, 5 and 6 (constraints and non-functional requirements).
+- **ID scheme:** `SW-<AREA>-<nnn>`. Areas: UI, AUTH, CRS, PATH, TASK, CONT, STAT, COM, FOR, PTS, LDB, NOT, ADM (functional) and PERF, SEC, USA, REL, PORT, MAIN, CON (non-functional / constraints).
+- **Wording:** one "shall" per requirement (criterion *Singular*). No technology is prescribed unless the customer imposed it as a constraint (Section IV F13). The learning path generation is therefore specified as a system function, not as "AI" (see TBD-07).
+- **Priority:** **H** = essential for the MVP · **M** = part of the MVP, can be simplified · **L** = desirable / later.
+- **Source** (backward traceability): candidate ID from RE-Doc 02. `RE` = derived by the RE team during elaboration and still to be confirmed by the customer.
+- **TBD-nn** = value or decision still open (see §5), numbered in order of first appearance. A requirement containing a TBD is not yet *verifiable*.
+- **NFR classes** per Sommerville (Section IV F14) and ISO/IEC 25010 (Section III F4–7).
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 1. User interfaces (SRS 3.1)
+
+[REQUIREMENT]
+UID: SW-UI-001
+STATEMENT: After login, the system shall display a home screen listing all courses of the student.
+PRIO: H
+SOURCE: C-56
+ACCEPTANCE_CRITERION: All courses of the student are listed.
+
+[REQUIREMENT]
+UID: SW-UI-002
+STATEMENT: The system shall open the learning path of a course when the student selects the course on the home screen.
+PRIO: H
+SOURCE: C-56
+ACCEPTANCE_CRITERION: Selecting a course opens its path.
+
+[REQUIREMENT]
+UID: SW-UI-003
+STATEMENT: The system shall provide navigation from the home screen to the points and leaderboard page.
+PRIO: M
+SOURCE: C-56
+ACCEPTANCE_CRITERION: Page reachable from the home screen.
+
+[REQUIREMENT]
+UID: SW-UI-004
+STATEMENT: The system shall provide navigation from the home screen to the account settings.
+PRIO: M
+SOURCE: C-56
+ACCEPTANCE_CRITERION: Settings reachable from the home screen.
+
+[REQUIREMENT]
+UID: SW-UI-006
+STATEMENT: The system shall provide navigation from the home screen to the message point.
+PRIO: M
+SOURCE: RE
+ACCEPTANCE_CRITERION: The message point can be opened from the home screen.
+
+[REQUIREMENT]
+UID: SW-UI-007
+STATEMENT: The system shall provide a navigation button from a course to its associated course forum.
+PRIO: M
+SOURCE: RE
+ACCEPTANCE_CRITERION: Selecting the button opens the forum of the selected course.
+
+[REQUIREMENT]
+UID: SW-UI-008
+STATEMENT: The system shall provide an administrator home screen with access to course and user access management functions.
+PRIO: H
+SOURCE: RE
+ACCEPTANCE_CRITERION: The administrator can access the course and user access management functions from the home screen.
+
+[REQUIREMENT]
+UID: SW-UI-009
+STATEMENT: The system shall provide a lecturer home screen with access to task comments and course material management.
+PRIO: H
+SOURCE: RE
+ACCEPTANCE_CRITERION: The lecturer can access task comments and course material management from the home screen.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 2. Functional requirements (SRS 4 – System Features)
+
+[[SECTION]]
+LEVEL: None
+TITLE: F1 Authentication and roles (SRS 4.1)
+
+[TEXT]
+STATEMENT: >>>
+*Users access DHBW Coach with their existing DHBW account. What they can do depends on their role.*
+<<<
+
+[REQUIREMENT]
+UID: SW-AUTH-001
+STATEMENT: During Login the system shall authenticate users with their existing DHBW credentials.
+PRIO: H
+SOURCE: C-01
+ACCEPTANCE_CRITERION: A user with a valid DHBW account can log in. Invalid credentials are rejected with an error message.
+
+[REQUIREMENT]
+UID: SW-AUTH-002
+STATEMENT: The system shall not provide a self-registration function.
+PRIO: H
+SOURCE: C-01
+ACCEPTANCE_CRITERION: No registration function exists in the app.
+
+[REQUIREMENT]
+UID: SW-AUTH-003
+STATEMENT: The system shall keep a user logged in until the session expires.
+PRIO: M
+SOURCE: C-02
+ACCEPTANCE_CRITERION: The user remains logged in until the configured session expiration time is reached.
+
+[REQUIREMENT]
+UID: SW-AUTH-004
+STATEMENT: The system shall allow a user to log out of the application at any time.
+PRIO: M
+SOURCE: C-02
+ACCEPTANCE_CRITERION: After logout, the login screen is shown and no user data is accessible.
+
+[REQUIREMENT]
+UID: SW-AUTH-005
+STATEMENT: The system shall allow a logged-in user to log out.
+PRIO: M
+SOURCE: RE (Q-15)
+ACCEPTANCE_CRITERION: After logout, the login screen is shown and no user data is accessible.
+
+[REQUIREMENT]
+UID: SW-AUTH-006
+STATEMENT: The system shall assign each user account one of the roles Student, Lecturer or Administrator.
+PRIO: H
+SOURCE: C-03
+ACCEPTANCE_CRITERION: Every account in the system has exactly one role (assumption A-02).
+
+[REQUIREMENT]
+UID: SW-AUTH-007
+STATEMENT: The system shall restrict the functions based on the users role
+PRIO: H
+SOURCE: C-03, C-07
+ACCEPTANCE_CRITERION: For each role, functions not marked in the role matrix are not available.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F2 Courses and enrolment (SRS 4.2)
+
+[TEXT]
+STATEMENT: >>>
+*Students automatically see the courses they belong to and can request missing ones.*
+<<<
+
+[REQUIREMENT]
+UID: SW-CRS-001
+STATEMENT: The system shall assign a student to the courses recorded for the student in the DHBW course data.
+PRIO: H
+SOURCE: C-06
+ACCEPTANCE_CRITERION: After first login, the student's course list matches the DHBW course data (dependency D-01).
+
+[REQUIREMENT]
+UID: SW-CRS-002
+STATEMENT: After the first login, the system shall display the assigned courses to the student for confirmation.
+PRIO: M
+SOURCE: C-08
+ACCEPTANCE_CRITERION: The confirmation view lists all assigned courses.
+
+[REQUIREMENT]
+UID: SW-CRS-003
+STATEMENT: The system shall allow a student to request membership in a course the student is not assigned to.
+PRIO: M
+SOURCE: C-09
+ACCEPTANCE_CRITERION: A request can be sent for any existing course if there was an error while assigning.
+
+[REQUIREMENT]
+UID: SW-CRS-004
+STATEMENT: The system shall add a student to a requested course only after admin has approved the request.
+PRIO: M
+SOURCE: C-09, K-09
+ACCEPTANCE_CRITERION: Without approval the student has no access to the course. After approval, access is granted.
+
+[REQUIREMENT]
+UID: SW-CRS-005
+STATEMENT: The system shall grant a student access to course content only for courses the student is a member of.
+PRIO: H
+SOURCE: C-07
+ACCEPTANCE_CRITERION: Content of other courses is neither listed nor accessible.
+
+[REQUIREMENT]
+UID: SW-CRS-006
+STATEMENT: The system shall allow a lecturer to be assigned to more than one course.
+PRIO: M
+SOURCE: C-11
+ACCEPTANCE_CRITERION: A lecturer assigned to two courses can manage both.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F3 Learning path (SRS 4.3)
+
+[TEXT]
+STATEMENT: >>>
+*Each course has one structured learning path that students work through at their own pace.*
+<<<
+
+[REQUIREMENT]
+UID: SW-PATH-001
+STATEMENT: The system shall provide exactly one learning path per course.
+PRIO: H
+SOURCE: C-12
+ACCEPTANCE_CRITERION: A course cannot have a second path.
+
+[REQUIREMENT]
+UID: SW-PATH-002
+STATEMENT: A learning path shall consist of an ordered sequence of sections.
+PRIO: H
+SOURCE: C-13
+ACCEPTANCE_CRITERION: Sections are displayed in the order defined by the lecturer.
+
+[REQUIREMENT]
+UID: SW-PATH-003
+STATEMENT: A section shall consist of an ordered sequence of path points
+PRIO: H
+SOURCE: C-13
+ACCEPTANCE_CRITERION: No path point without a task can be released.
+
+[REQUIREMENT]
+UID: SW-PATH-004
+STATEMENT: Each path point shall contain at least one task.
+PRIO: H
+SOURCE: C-14
+ACCEPTANCE_CRITERION: Each released path point has at least one task.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-01
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-PATH-005
+STATEMENT: The system shall end each section with a final test consisting of transfer tasks (details TBD-03).
+PRIO: M
+SOURCE: C-14
+ACCEPTANCE_CRITERION: Each released section contains a final test as its last element.
+
+[REQUIREMENT]
+UID: SW-PATH-006
+STATEMENT: The system shall display the learning path of a course together with the student's completion status of each path point.
+PRIO: H
+SOURCE: C-13, C-56
+ACCEPTANCE_CRITERION: Completed and open path points are visually distinguishable.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-01
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-PATH-007
+STATEMENT: The system shall allow a student to open any section of a released learning path regardless of the progress in previous sections.
+PRIO: M
+SOURCE: C-24, K-10
+ACCEPTANCE_CRITERION: *Proposal pending K-10 / TBD-03.* A student without progress can open the last section.
+
+[REQUIREMENT]
+UID: SW-PATH-008
+STATEMENT: The system shall allow a student to repeat any task of a released learning path any number of times.
+PRIO: H
+SOURCE: C-21
+ACCEPTANCE_CRITERION: A completed task can be started again, with no daily or total limit.
+
+[REQUIREMENT]
+UID: SW-PATH-009
+STATEMENT: When a change to a released learning path is released, the system shall retain each student's progress for all unchanged path points.
+PRIO: H
+SOURCE: C-25
+ACCEPTANCE_CRITERION: Progress on unchanged path points is identical before and after the change.
+
+[REQUIREMENT]
+UID: SW-PATH-010
+STATEMENT: When a change to a released learning path is released, the system shall mark changed path points that a student had already completed as "changed" for that student.
+PRIO: M
+SOURCE: C-25
+ACCEPTANCE_CRITERION: The student sees the mark on exactly the changed path points.
+
+[REQUIREMENT]
+UID: SW-PATH-011
+STATEMENT: The system shall not block a student's access to any path point because of a change to a path point the student had already completed.
+PRIO: H
+SOURCE: C-25
+ACCEPTANCE_CRITERION: All path points remain accessible after a change.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F4 Tasks and evaluation (SRS 4.4)
+
+[TEXT]
+STATEMENT: >>>
+*Students solve short tasks in the app and get immediate feedback.*
+<<<
+
+[REQUIREMENT]
+UID: SW-TASK-001
+STATEMENT: The system shall support multiple-choice tasks.
+PRIO: H
+SOURCE: C-16
+ACCEPTANCE_CRITERION: A multiple-choice task can be created, answered and evaluated.
+
+[REQUIREMENT]
+UID: SW-TASK-002
+STATEMENT: The system shall support calculation tasks in which the student enters a numerical result.
+PRIO: H
+SOURCE: C-16
+ACCEPTANCE_CRITERION: A numerical answer can be entered and evaluated.
+
+[REQUIREMENT]
+UID: SW-TASK-003
+STATEMENT: The system shall support calculation tasks in which the student enters a mathematical expression using the Wolfram-alpha syntax.
+PRIO: M
+SOURCE: C-16, C-17
+ACCEPTANCE_CRITERION: An expression entered according is evaluated correctly.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-02
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-TASK-004
+STATEMENT: The system shall evaluate each submitted answer automatically against the stored correct answer.
+PRIO: H
+SOURCE: C-18
+ACCEPTANCE_CRITERION: No manual grading step is required.
+
+[REQUIREMENT]
+UID: SW-TASK-005
+STATEMENT: The system shall accept a numerical answer as correct if it deviates from the stored result by no more than 10% of the stored correct answer.
+PRIO: H
+SOURCE: C-18, Q-04
+ACCEPTANCE_CRITERION: Answers within the 10% tolerance are evaluated as correct.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-03
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-TASK-006
+STATEMENT: The system shall evaluate each answer as either correct or incorrect (no partial credit for an answer).
+PRIO: H
+SOURCE: C-19, K-14
+ACCEPTANCE_CRITERION: No other evaluation result occurs.
+
+[REQUIREMENT]
+UID: SW-TASK-007
+STATEMENT: The system shall display the evaluation result to the student after each submitted answer.
+PRIO: H
+SOURCE: C-18
+ACCEPTANCE_CRITERION: The result is shown within the time defined in SW-PERF-002.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SW-PERF-002
+  ROLE: References
+
+[REQUIREMENT]
+UID: SW-TASK-008
+STATEMENT: The system shall provide the student with a button to request the hint of a task at any time while working on the task.
+PRIO: H
+SOURCE: C-22, RE
+ACCEPTANCE_CRITERION: The hint button is available from the beginning of the task and displays the stored hint when selected.
+
+[REQUIREMENT]
+UID: SW-TASK-009
+STATEMENT: The system shall allow a hint to reference a course document uploaded to the course, including a page number.
+PRIO: M
+SOURCE: C-22
+ACCEPTANCE_CRITERION: Selecting the reference opens the document at the given page.
+
+[REQUIREMENT]
+UID: SW-TASK-010
+STATEMENT: The system shall store a fixed maximum number of points for each task.
+PRIO: H
+SOURCE: C-19
+ACCEPTANCE_CRITERION: Every released task has a maximum point value.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-09
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F5 Content creation and release (lecturer) (SRS 4.5)
+
+[TEXT]
+STATEMENT: >>>
+*Lecturers upload their material. The system proposes a learning path, which the lecturer checks and releases.*
+<<<
+
+[REQUIREMENT]
+UID: SW-CONT-001
+STATEMENT: The system shall allow a lecturer to upload course material (task sheets, lecture slides) to a course the lecturer is assigned to.
+PRIO: H
+SOURCE: C-26
+ACCEPTANCE_CRITERION: An uploaded file is listed in the course material.
+
+[REQUIREMENT]
+UID: SW-CONT-002
+STATEMENT: The system shall generate draft sections from the uploaded course material.
+PRIO: H
+SOURCE: C-23, C-27
+ACCEPTANCE_CRITERION: A draft learning path containing sections is available after upload.
+
+[REQUIREMENT]
+UID: SW-CONT-003
+STATEMENT: The system shall generate draft path points from the uploaded course material.
+PRIO: H
+SOURCE: C-23, C-27
+ACCEPTANCE_CRITERION: The generated draft contains path points.
+
+[REQUIREMENT]
+UID: SW-CONT-004
+STATEMENT: The system shall generate draft tasks from the uploaded course material.
+PRIO: H
+SOURCE: C-23, C-27
+ACCEPTANCE_CRITERION: The generated draft contains tasks.
+
+[REQUIREMENT]
+UID: SW-CONT-005
+STATEMENT: The system shall generate correct answers for draft tasks from the uploaded course material.
+PRIO: H
+SOURCE: C-23, C-27
+ACCEPTANCE_CRITERION: Each generated task contains a correct answer.
+
+[REQUIREMENT]
+UID: SW-CONT-006
+STATEMENT: The system shall generate hints for draft tasks from the uploaded course material.
+PRIO: H
+SOURCE: C-23, C-27
+ACCEPTANCE_CRITERION: Each generated task contains a hint.
+
+[REQUIREMENT]
+UID: SW-CONT-007
+STATEMENT: The system shall generate an estimated processing time for each task of a draft learning path.
+PRIO: M
+SOURCE: C-28
+ACCEPTANCE_CRITERION: Each generated task has an estimated processing time (basis TBD-08).
+
+[REQUIREMENT]
+UID: SW-CONT-008
+STATEMENT: The system shall make a learning path or a change to it visible to the students of a course only after the lecturer has released it.
+PRIO: H
+SOURCE: C-29
+ACCEPTANCE_CRITERION: Students do not see draft content. After release, they do.
+
+[REQUIREMENT]
+UID: SW-CONT-009
+STATEMENT: The system shall allow the lecturer to edit every element of a draft or released learning path (section, path point, task, correct answer, hint, estimated time).
+PRIO: H
+SOURCE: C-29, C-30
+ACCEPTANCE_CRITERION: Each element type can be changed and saved.
+
+[REQUIREMENT]
+UID: SW-CONT-010
+STATEMENT: The system shall allow the lecturer to create path points manually.
+PRIO: H
+SOURCE: C-30, C-34
+ACCEPTANCE_CRITERION: A path point can be created without generated content.
+
+[REQUIREMENT]
+UID: SW-CONT-011
+STATEMENT: The system shall allow the lecturer to delete path points manually.
+PRIO: H
+SOURCE: C-30, C-34
+ACCEPTANCE_CRITERION: A path point can be deleted.
+
+[REQUIREMENT]
+UID: SW-CONT-012
+STATEMENT: The system shall allow the lecturer to create tasks manually.
+PRIO: H
+SOURCE: C-30, C-34
+ACCEPTANCE_CRITERION: A task can be created without generated content.
+
+[REQUIREMENT]
+UID: SW-CONT-013
+STATEMENT: The system shall allow the lecturer to delete tasks manually.
+PRIO: H
+SOURCE: C-30, C-34
+ACCEPTANCE_CRITERION: A task can be deleted.
+
+[REQUIREMENT]
+UID: SW-CONT-014
+STATEMENT: The system shall allow the lecturer to attach PDF files to a path point.
+PRIO: M
+SOURCE: C-30
+ACCEPTANCE_CRITERION: An attached PDF can be opened by students from the path point.
+
+[REQUIREMENT]
+UID: SW-CONT-015
+STATEMENT: The system shall generate proposed changes to a released learning path from additional course material uploaded by the lecturer.
+PRIO: M
+SOURCE: C-31
+ACCEPTANCE_CRITERION: After the additional upload, the lecturer receives a change proposal in draft state.
+
+[REQUIREMENT]
+UID: SW-CONT-016
+STATEMENT: The system shall allow the lecturer to schedule the release of a section for a specified date.
+PRIO: L
+SOURCE: C-33
+ACCEPTANCE_CRITERION: *Open Q-08.* The section becomes visible on the specified date.
+
+[REQUIREMENT]
+UID: SW-CONT-017
+STATEMENT: The system shall allow the lecturer to review the students submissions.
+PRIO: M
+SOURCE: C-36
+ACCEPTANCE_CRITERION: The lecturer can see the submissions of all students for each task.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F6 Statistics (SRS 4.6)
+
+[REQUIREMENT]
+UID: SW-STAT-001
+STATEMENT: The system shall display to a student, per course, the number of correctly answered tasks.
+PRIO: M
+SOURCE: C-34
+ACCEPTANCE_CRITERION: The number matches the student's stored correctly answered attempts.
+
+[REQUIREMENT]
+UID: SW-STAT-002
+STATEMENT: The system shall display to a student, per course, the number of incorrectly answered tasks.
+PRIO: M
+SOURCE: C-34
+ACCEPTANCE_CRITERION: The number matches the student's stored incorrectly answered attempts.
+
+[REQUIREMENT]
+UID: SW-STAT-003
+STATEMENT: The system shall display to a student, per course, the average number of attempts per completed task.
+PRIO: M
+SOURCE: C-34
+ACCEPTANCE_CRITERION: The value matches the stored attempts.
+
+[REQUIREMENT]
+UID: SW-STAT-004
+STATEMENT: The system shall display to the lecturer, for each task of the course, the share of incorrect answers.
+PRIO: H
+SOURCE: C-35
+ACCEPTANCE_CRITERION: The value matches all stored attempts for the task.
+
+[REQUIREMENT]
+UID: SW-STAT-005
+STATEMENT: The system shall display to the lecturer, for each task of the course, the average processing time.
+PRIO: H
+SOURCE: C-35
+ACCEPTANCE_CRITERION: The value matches all stored attempts for the task.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F7 Task comments (SRS 4.7)
+
+[REQUIREMENT]
+UID: SW-COM-001
+STATEMENT: The system shall allow a student to add a comment to a task.
+PRIO: M
+SOURCE: C-37
+ACCEPTANCE_CRITERION: The comment is saved and assigned to the task.
+
+[REQUIREMENT]
+UID: SW-COM-002
+STATEMENT: The system shall display a task comment to its author.
+PRIO: M
+SOURCE: C-37, C-38
+ACCEPTANCE_CRITERION: The author can see the comment.
+
+[REQUIREMENT]
+UID: SW-COM-003
+STATEMENT: The system shall display a task comment to the lecturers of the course.
+PRIO: M
+SOURCE: C-37, C-38
+ACCEPTANCE_CRITERION: The lecturers of the course can see the comment.
+
+[REQUIREMENT]
+UID: SW-COM-004
+STATEMENT: The system shall prevent other students from seeing a task comment.
+PRIO: M
+SOURCE: C-37, C-38
+ACCEPTANCE_CRITERION: Other students cannot see the comment.
+
+[REQUIREMENT]
+UID: SW-COM-005
+STATEMENT: The system shall show the lecturer no author information for each task comment.
+PRIO: M
+SOURCE: C-37, K-08
+ACCEPTANCE_CRITERION: The lecturer can't see the author's name.
+
+[REQUIREMENT]
+UID: SW-COM-006
+STATEMENT: The system shall allow the author of a task comment to delete it.
+PRIO: M
+SOURCE: C-39
+ACCEPTANCE_CRITERION: The comment is no longer displayed after deletion.
+
+[REQUIREMENT]
+UID: SW-COM-007
+STATEMENT: The system shall allow a lecturer to delete any comment on a task of the lecturer's course.
+PRIO: M
+SOURCE: C-39
+ACCEPTANCE_CRITERION: As above.
+
+[REQUIREMENT]
+UID: SW-COM-008
+STATEMENT: When the lecturer releases a modified version of a task, the system shall delete all comments attached to that task.
+PRIO: L
+SOURCE: C-39
+ACCEPTANCE_CRITERION: After release of the modified task, it has no comments.
+
+[REQUIREMENT]
+UID: SW-COM-009
+STATEMENT: The system shall allow a lecturer to reply to a student's task comment.
+PRIO: M
+SOURCE: RE
+ACCEPTANCE_CRITERION: The lecturer can submit a reply to a task comment and the reply is visible to the comment author.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F8 Course forum (SRS 4.8)
+
+[REQUIREMENT]
+UID: SW-FOR-001
+STATEMENT: The system shall provide one forum per course.
+PRIO: M
+SOURCE: C-45
+ACCEPTANCE_CRITERION: Each course has its own forum.
+
+[REQUIREMENT]
+UID: SW-FOR-002
+STATEMENT: The system shall restrict access to a course forum to members of that course.
+PRIO: M
+SOURCE: C-45
+ACCEPTANCE_CRITERION: Non-members cannot see the forum.
+
+[REQUIREMENT]
+UID: SW-FOR-003
+STATEMENT: The system shall allow course members to create forum posts containing text.
+PRIO: M
+SOURCE: C-45
+ACCEPTANCE_CRITERION: A text post can be created and opened by other members.
+
+[REQUIREMENT]
+UID: SW-FOR-004
+STATEMENT: The system shall allow course members to create forum posts containing file attachments.
+PRIO: M
+SOURCE: C-45
+ACCEPTANCE_CRITERION: A post with an attachment can be created and opened by other members.
+
+[REQUIREMENT]
+UID: SW-FOR-005
+STATEMENT: The system shall display the name of the author with each forum post.
+PRIO: M
+SOURCE: C-45
+ACCEPTANCE_CRITERION: Every post shows its author's name.
+
+[REQUIREMENT]
+UID: SW-FOR-006
+STATEMENT: The system shall allow course members to comment on forum posts.
+PRIO: M
+SOURCE: C-46
+ACCEPTANCE_CRITERION: A comment is displayed below the post.
+
+[REQUIREMENT]
+UID: SW-FOR-007
+STATEMENT: The system shall allow a lecturer of the course to mark a forum post as verified.
+PRIO: L
+SOURCE: C-47
+ACCEPTANCE_CRITERION: Marking is optional for the lecturer.
+
+[REQUIREMENT]
+UID: SW-FOR-008
+STATEMENT: The system shall display the verification mark of a forum post to all course members.
+PRIO: L
+SOURCE: C-47
+ACCEPTANCE_CRITERION: Verified posts are visibly marked.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F9 Points and leaderboard (SRS 4.9)
+
+[REQUIREMENT]
+UID: SW-PTS-001
+STATEMENT: The system shall award points for a task only for a student's first completion of that task.
+PRIO: H
+SOURCE: C-49, C-50
+ACCEPTANCE_CRITERION: Repeating a completed task does not change the student's points.
+
+[REQUIREMENT]
+UID: SW-PTS-002
+STATEMENT: The system shall calculate the points of a first completion based on the correctness of the first attempt according to the scoring rule.
+PRIO: H
+SOURCE: C-49
+ACCEPTANCE_CRITERION: Test cases give the expected points.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-09
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-PTS-003
+STATEMENT: The system shall calculate the points of a first completion based on the number of attempts according to the scoring rule TBD-08.
+PRIO: H
+SOURCE: C-49
+ACCEPTANCE_CRITERION: Test cases derived from TBD-08 give the expected points.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-09
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-PTS-004
+STATEMENT: The system shall calculate the points of a first completion based on the processing time relative to the estimated processing time according to the scoring rule TBD-08.
+PRIO: H
+SOURCE: C-49
+ACCEPTANCE_CRITERION: Test cases derived from TBD-08 give the expected points.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-09
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-PTS-005
+STATEMENT: The system shall display to a student the student's total points per course.
+PRIO: M
+SOURCE: C-56
+ACCEPTANCE_CRITERION: The total equals the sum of awarded points.
+
+[REQUIREMENT]
+UID: SW-LDB-001
+STATEMENT: The system shall provide one leaderboard per course that ranks participating students by their total points in the course.
+PRIO: M
+SOURCE: C-51
+ACCEPTANCE_CRITERION: The ranking order matches the point totals.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-04
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-LDB-002
+STATEMENT: The system shall display the leaderboard of a course only to members of that course.
+PRIO: M
+SOURCE: C-51, RE
+ACCEPTANCE_CRITERION: Non-members cannot see it.
+
+[REQUIREMENT]
+UID: SW-LDB-003
+STATEMENT: The system shall display the real name of each participating student on the leaderboard.
+PRIO: M
+SOURCE: C-52
+ACCEPTANCE_CRITERION: Names correspond to the DHBW account names.
+
+[REQUIREMENT]
+UID: SW-LDB-004
+STATEMENT: The system shall include a student in a leaderboard only if the student has activated leaderboard participation.
+PRIO: H
+SOURCE: C-52
+ACCEPTANCE_CRITERION: *Opt-in proposal (assumption A-03).* Non-participants do not appear and do not occupy a rank.
+
+[REQUIREMENT]
+UID: SW-LDB-005
+STATEMENT: The system shall allow a student to activate leaderboard participation in the settings at any time.
+PRIO: H
+SOURCE: C-52
+ACCEPTANCE_CRITERION: The leaderboard reflects the activation at its next display.
+
+[REQUIREMENT]
+UID: SW-LDB-006
+STATEMENT: The system shall allow a student to deactivate leaderboard participation in the settings.
+PRIO: H
+SOURCE: C-52
+ACCEPTANCE_CRITERION: The leaderboard reflects the deactivation at its next display.
+
+[REQUIREMENT]
+UID: SW-LDB-007
+STATEMENT: The system shall award points to students who do not participate in the leaderboard in the same way as to participants.
+PRIO: M
+SOURCE: C-52
+ACCEPTANCE_CRITERION: Points are identical for the same performance.
+
+[REQUIREMENT]
+UID: SW-LDB-008
+STATEMENT: The system shall allow lecturers to view the leaderboard of courses they are assigned to.
+PRIO: M
+SOURCE: RE
+ACCEPTANCE_CRITERION: A lecturer can access and view the leaderboard of each assigned course.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F10 Notifications (SRS 4.10)
+
+[REQUIREMENT]
+UID: SW-NOT-001
+STATEMENT: When a change to a course's learning path is released, the system shall send a push notification to all members of the course.
+PRIO: M
+SOURCE: C-32
+ACCEPTANCE_CRITERION: All members receive the notification.
+
+[REQUIREMENT]
+UID: SW-NOT-002
+STATEMENT: The system shall send reminder push notifications to practise with the frequency once a day.
+PRIO: M
+SOURCE: C-54
+ACCEPTANCE_CRITERION: Reminders arrive according to TBD-10.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-05
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-NOT-003
+STATEMENT: The system shall list all notifications of a user in an in-app notification view.
+PRIO: M
+SOURCE: C-54
+ACCEPTANCE_CRITERION: Every sent notification appears in the view.
+
+[REQUIREMENT]
+UID: SW-NOT-004
+STATEMENT: The System shall allow the user to activate any type of notification
+PRIO: L
+SOURCE: C-55
+ACCEPTANCE_CRITERION: A selected type is delivered.
+
+[REQUIREMENT]
+UID: SW-NOT-005
+STATEMENT: The System shall allow the user to deactivate any type of notification
+PRIO: L
+SOURCE: C-55
+ACCEPTANCE_CRITERION: A deselected type is no longer delivered.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: F11 Administration (SRS 4.11)
+
+[REQUIREMENT]
+UID: SW-ADM-001
+STATEMENT: The system shall allow an administrator to create courses.
+PRIO: H
+SOURCE: C-05, C-10
+ACCEPTANCE_CRITERION: Who creates courses: Q-06.
+
+[REQUIREMENT]
+UID: SW-ADM-002
+STATEMENT: The system shall allow an administrator to edit courses.
+PRIO: H
+SOURCE: C-05, C-10
+ACCEPTANCE_CRITERION: Who creates courses: Q-06.
+
+[REQUIREMENT]
+UID: SW-ADM-003
+STATEMENT: The system shall allow an administrator to delete courses.
+PRIO: H
+SOURCE: C-05, C-10
+ACCEPTANCE_CRITERION: Who creates courses: Q-06.
+
+[REQUIREMENT]
+UID: SW-ADM-004
+STATEMENT: The system shall allow an administrator to assign lecturers to a course.
+PRIO: H
+SOURCE: C-05, C-11
+ACCEPTANCE_CRITERION: An assigned lecturer can manage the course.
+
+[REQUIREMENT]
+UID: SW-ADM-005
+STATEMENT: The system shall allow an administrator to change the role of a user account.
+PRIO: H
+SOURCE: C-04
+ACCEPTANCE_CRITERION: The new role's permissions apply at the user's next login.
+
+[REQUIREMENT]
+UID: SW-ADM-006
+STATEMENT: The system shall allow an administrator to deactivate a user account.
+PRIO: H
+SOURCE: C-05
+ACCEPTANCE_CRITERION: A deactivated user cannot log in (consequences for data: Q-12).
+
+[REQUIREMENT]
+UID: SW-ADM-007
+STATEMENT: The system shall allow an administrator to delete a user account.
+PRIO: H
+SOURCE: C-05
+ACCEPTANCE_CRITERION: A deleted user cannot log in (consequences for data: Q-12).
+
+[REQUIREMENT]
+UID: SW-ADM-008
+STATEMENT: The system shall allow an administrator to create a new user account with a specified role.
+PRIO: H
+SOURCE: C-05
+ACCEPTANCE_CRITERION: The new user can log in with the assigned role.
+
+[REQUIREMENT]
+UID: SW-ADM-009
+STATEMENT: The system shall allow an administrator to view the learning paths and course content of all courses.
+PRIO: H
+SOURCE: RE
+ACCEPTANCE_CRITERION: The administrator can access the learning paths and course content of every course.
+
+[REQUIREMENT]
+UID: SW-ADM-010
+STATEMENT: The system shall allow an administrator to edit all learning paths and course content.
+PRIO: H
+SOURCE: RE
+ACCEPTANCE_CRITERION: The administrator can modify and save learning paths and course content of every course.
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 3. Non-functional requirements and constraints
+
+[[SECTION]]
+LEVEL: None
+TITLE: 3.1 Performance (SRS 5.1)
+
+[REQUIREMENT]
+UID: SW-PERF-001
+STATEMENT: The system shall display the learning path of a course within TBD-11 after the student selects the course.
+CLASS: Product › Efficiency › Performance
+PRIO: M
+SOURCE: C-63
+ACCEPTANCE_CRITERION: Measured under the load TBD-11.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-06
+  ROLE: Pending
+
+[REQUIREMENT]
+UID: SW-PERF-002
+STATEMENT: The system shall display the evaluation result of an answer within TBD-11 after submission.
+CLASS: Product › Efficiency › Performance
+PRIO: M
+SOURCE: C-63
+ACCEPTANCE_CRITERION: As above.
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-06
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 3.2 Security (SRS 5.3)
+
+[REQUIREMENT]
+UID: SW-SEC-001
+STATEMENT: The system shall present statistics to lecturers only in aggregated form that does not identify individual students.
+CLASS: Product › Security
+PRIO: H
+SOURCE: C-36
+ACCEPTANCE_CRITERION: No lecturer view shows per-student results.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 3.3 Software quality attributes (SRS 5.4)
+
+[REQUIREMENT]
+UID: SW-REL-001
+STATEMENT: If the connection to the server is lost, the system shall inform the user.
+CLASS: Product › Dependability
+PRIO: M
+SOURCE: C-60, C-61
+ACCEPTANCE_CRITERION: Simulated offline state: message shown.
+
+[REQUIREMENT]
+UID: SW-REL-002
+STATEMENT: If the connection to the server is lost, the system shall block the input of answers until the connection is restored.
+CLASS: Product › Dependability
+PRIO: M
+SOURCE: C-60, C-61
+ACCEPTANCE_CRITERION: Simulated offline state: input blocked.
+
+[REQUIREMENT]
+UID: SW-REL-003
+STATEMENT: It shall be possible to add a client for further platforms (web, desktop) without changing the server-side functions.
+CLASS: Product › Portability
+PRIO: L
+SOURCE: C-59
+ACCEPTANCE_CRITERION: Assessed in the architecture review (Part II).
+
+[REQUIREMENT]
+UID: SW-MAIN-001
+STATEMENT: An administrator shall be able to add new courses without changes to the software.
+CLASS: Product › Maintainability
+PRIO: H
+SOURCE: C-10
+ACCEPTANCE_CRITERION: A new course is created via the admin functions only.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 3.4 Design and implementation constraints (SRS 2.5)
+
+[REQUIREMENT]
+UID: SW-PORT-001
+STATEMENT: The first release shall run on iOS smartphones.
+CLASS: Organizational / Constraint
+PRIO: H
+SOURCE: C-58
+ACCEPTANCE_CRITERION: Installable and usable on iOS smartphones.
+
+[REQUIREMENT]
+UID: SW-PORT-002
+STATEMENT: The first release shall run on Android smartphones.
+CLASS: Organizational / Constraint
+PRIO: H
+SOURCE: C-58
+ACCEPTANCE_CRITERION: Installable and usable on Android smartphones.
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 3.5 Other requirements (SRS 6)
+
+[REQUIREMENT]
+UID: SW-CON-001
+STATEMENT: The app shall not provide offline functionality.
+CLASS: Constraint
+PRIO: H
+SOURCE: C-60
+ACCEPTANCE_CRITERION: Without a connection, only the message from SW-REL-001 is shown.
+RELATIONS:
+- TYPE: Parent
+  VALUE: SW-REL-001
+  ROLE: References
+
+[REQUIREMENT]
+UID: SW-CON-002
+STATEMENT: The app shall be operable in the in german and english .
+CLASS: Product › Usability
+PRIO: M
+SOURCE: Q-14
+ACCEPTANCE_CRITERION: –
+RELATIONS:
+- TYPE: Parent
+  VALUE: TBD-07
+  ROLE: Pending
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 4. Supporting information
+
+[[SECTION]]
+LEVEL: None
+TITLE: 4.21 Role matrix (supports SW-AUTH-006, SRS 5.5 Business Rules)
+
+[TEXT]
+STATEMENT: >>>
+| Function | Student | Lecturer | Admin |
+|---|:-:|:-:|:-:|
+| Work on learning path, solve tasks | ✓ | | |
+| Request course membership | ✓ | | |
+| Post / comment in course forum | ✓ | ✓ | |
+| Comment on task | ✓ | | |
+| View / delete task comments of own course | own | ✓ | |
+| Upload material, edit and release learning path | | ✓ | |
+| View task statistics | own | ✓ | |
+| Verify forum post | | ✓ | |
+| Approve course request | |  | ✓ |
+| Manage courses, roles, accounts | | | ✓ |
+| Leaderboard participation | ✓ | | |
+| View / edit all course content | | | ✓ |
+| Reply to task comments | | ✓ | |
+| View leaderboard | ✓ | ✓ | |
+| Manage courses, roles, accounts | | | ✓ |
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 4.4 Assumptions and dependencies (SRS 2.7)
+
+[ASSUMPTION]
+UID: D-01
+STATEMENT: The DHBW provides access to its central login.
+
+[ASSUMPTION]
+UID: D-02
+STATEMENT: The DHBW provides access to the course membership data.
+
+[ASSUMPTION]
+UID: A-01
+STATEMENT: All users have a DHBW account (students, lecturers, administrators).
+
+[ASSUMPTION]
+UID: A-02
+STATEMENT: Each user has exactly one role.
+
+[ASSUMPTION]
+UID: A-03
+STATEMENT: Privacy by default (RE-team proposal): leaderboard participation is opt-in. To be confirmed.
+
+[ASSUMPTION]
+UID: A-04
+STATEMENT: Every course has at least one assigned lecturer.
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 5. TBD list (SRS Appendix C)
+
+[TBD]
+UID: TBD-01
+TITLE: Final test details, locking of sections (student can open every excercise)
+RELATED: K-10, Q-03
+NOTES: **Customer v0.4:**  Exercises are repeatable indefinetly and can be accessed out of order, locking is settled by this (matches SW-PATH-007, SW-PATH-008). "Used in" should be SW-PATH-005, SW-PATH-007 (both still reference "TBD-03").
+
+[TBD]
+UID: TBD-02
+TITLE: Input syntax for expressions (Wolfram-Alpha-like?) (Wolfram-Alpha-like)
+RELATED: Q-04
+NOTES: **Customer v0.4:** Yes.
+
+[TBD]
+UID: TBD-03
+TITLE: Tolerance for numerical answers (10%)
+RELATED: Q-04
+NOTES: **Customer v0.4:** please change SW-TASK-005 from 10 % to 1 %. Please also define the case where the correct result is 0 (1 % of 0 = 0).
+
+[TBD]
+UID: TBD-04
+TITLE: Leaderboard period (semester / all time) (as long as the course is ongoing)
+RELATED: Q-17
+NOTES: **Customer v0.4:** per course run. The leaderboard starts with the course and ends when the course ends (replaces the earlier "this semester"). SW-LDB-001 might need to be revisted.
+
+[TBD]
+UID: TBD-05
+TITLE: Reminder frequency and notification types (5 per day)
+RELATED: Q-09
+NOTES: **Customer v0.4:** once a day, as already in SW-NOT-002 (the "5 per day" here is contradicotry?). SW-NOT-002 still references "TBD-10". Notification types for SW-NOT-004/005 are not defined anywhere, proposal: Daily reminder, new course, upcoming deadline, response to forum post.
+
+[TBD]
+UID: TBD-06
+TITLE: Response times (max 10 seconds)
+RELATED: Q-01
+NOTES: **Customer v0.4:** max 2 seconds for both. SW-PERF-001/002 still reference "TBD-11", which also covers the load: load still to be agreed (proposal: 100 concurrent users).
+
+[TBD]
+UID: TBD-07
+TITLE: App language(s) (german, english)
+RELATED: Q-14
+NOTES: **Customer v0.4:** the MVP is German only as established in v0.2. Please change SW-CON-002.
+
+[TBD]
+UID: TBD-08
+TITLE: When students see the full solution of a task (after 5 attempts)
+RELATED: C-23, new
+NOTES: **Customer v0.4:** agreed, after 5 attempts. No requirement exists yet ("Used in: –"); probably best fits F4.
+
+[TBD]
+UID: TBD-09
+TITLE: Scoring rule (new, customer v0.4)
+RELATED: C-49
+NOTES: **Customer proposal:** points depend on processing time relative to the estimated time T (SW-CONT-007): time ≤ T → 3 points, T < time < 2T → 2 points, time ≥ 2T → 1 point; +1 point if the first attempt is correct. Example T = 2:30: 2:30 → 3, 4:00 → 2, 5:00+ → 1. Max. 4 points per task. The number of attempts (SW-PTS-003) is not part of the rule. After 5 failed attempts (answer revealed, TBD-08) receive 0 points. These requirements currently reference "TBD-08".
+
+[[SECTION]]
+LEVEL: None
+TITLE: 5.1 Open items from the customer review (v0.4)
+
+[TEXT]
+STATEMENT: >>>
+Points for the RE team to check and agree with us. The requirements above were left unchanged.
+
+| No. | Location | Open item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|---|---|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1 | Whole document | The TBD list doesn't match some "using" links, requirements still use what seems to be old numbers. Please align. The document also still references open questions from RE-Doc 03 that are not part of this document: Q-06 (SW-ADM-001 to 003), Q-08 (SW-CONT-016), Q-12 (SW-ADM-006/007) and Q-15 (source of SW-AUTH-005). Please remove these references or replace them with the question itself. The questions from 0.2 have been added below (§5.2), please confirm they are still up-to-date.                                                                          |
+| 2 | SW-SEC-001, SW-CONT-017, SW-LDB-008, role matrix §4.21 | **Lecturer view (customer decision):** lecturers can see the leaderboard, but not per-student data such as how long a specific student took or how many errors they made. SW-CONT-017 ("submissions of all students for each task") contradicts this; SW-SEC-001 should cover it.                                                                                                                                                                                                                                                                                             |
+| 3 | SW-CONT-007 | Basis for the estimated processing time is not defined (needed for TBD-09). In meeting 2 it was planned to use AI for this. Confirm?                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 4 | SW-ADM-001 to 003, SW-CONT-016, SW-ADM-006/007 | The acceptance criteria of these requirements contain a reference to an open question instead of a criterion ("Who creates courses: Q-06", "Open Q-08", "consequences for data: Q-12"). These questions are not part of this document (see item 1). Please replace the references with verifiable acceptance criteria. If a question is still open, add it to the TBD list (§5), or map it to one of the v0.2 questions in §5.2. For Q-12 (data after deactivation/deletion) our answer to KL-004 in §5.2 applies: deletion within 14 days and not later than 30 days (GDPR). |
+| 5 | SW-ADM-008 vs. SW-AUTH-001/002, A-01 | An administrator creates accounts, but login is only via DHBW credentials. How does an admin-created account log in? Proposal: An Admin can bypass the DHBW only rule or they create one with only DHBW credentials. The latter seems favorable, confirm?                                                                                                                                                                                                                                                                                                                      |
+| 6 | SW-AUTH-004, SW-AUTH-005 | Duplicate requirements.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 7 | SW-PATH-003 / SW-PATH-004 | The acceptance criterion of SW-PATH-003 belongs to SW-PATH-004.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 8 | §4.21 role matrix | Row "Manage courses, roles, accounts" appears twice.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 5.2 Clarification points from v0.2
+
+[TEXT]
+STATEMENT: >>>
+Questions from the previous SRS version (v0.2) with the customer answers given there. The requirement IDs refer to v0.2 and also include the previous answers.
+
+| ID | Question | Affected requirement (v0.2) | Assumption | Customer answer (v0.2) |
+|---|---|---|---|---|
+| KL-001 | Is the secretariat the contact point for rewards, and is there a budget? | FR-007, FR-015 | ASM-003 | Rewards have been scoped as non material (in app) in meeting 2. |
+| KL-002 | Does the customer team confirm the load assumption of approx. 5,000 students per campus? | NFR-004, NFR-006 | ASM-009 | Yes. |
+| KL-003 | Should Moodle be connected in a later version? | Interfaces | Not in MVP | No. |
+| KL-004 | How long are learning records stored after de-registration? | NFR-009 | Deletion or anonymization | Deletion shall occur within 14 days and not after 30 days (GDPR compliance). |
+| KL-005 | Should professors see individual progress or only aggregated data? | NFR-002, FR-014 | Aggregated data only | Aggregated data only. |
+| KL-006 | Is English desired in addition to German? | NFR-008 | German only | The MVP shall only include a German language pack. |
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+LEVEL: None
+TITLE: 6. Self-check against the quality criteria (Section IV F21–26)
+
+[TEXT]
+STATEMENT: >>>
+- **Necessary:** every requirement traces back to a customer statement (C-xx). Those marked `RE` are derived and must be confirmed.
+- **Unambiguous / Verifiable:** each requirement has an acceptance criterion. Requirements containing a TBD are **not yet verifiable** and stay `proposed` until the TBD is resolved.
+- **Singular:** one "shall" per requirement. Combined statements from the interview were split (e.g. C-52 → SW-LDB-003 to 006).
+- **Feasible:** SW-CONT-002/003/008 (automatic generation) carry a feasibility risk for Part II (TBD-07).
+- **Traceable:** unique IDs plus a source column. Forward traceability to use cases and analysis classes follows in the SRS and OOA.
+- **No design decisions:** "AI", databases and frameworks are not prescribed. Exceptions are customer constraints: DHBW login (SW-AUTH-001), iOS/Android (SW-PORT-001) and push without e-mail (SW-NOT-001/004).
+<<<
+
+[[/SECTION]]
