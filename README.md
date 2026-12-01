@@ -17,15 +17,16 @@ In this project every team has two roles:
 ```
 .
 ├── Client - DHBW Coach/
-│   ├── DHBW_Coach_Inception_Document.pdf     our Inception Document (project exchange 24.11.2026)
-│   ├── SRS_DHBW_Coach_v0.2.md                SRS by the RE team, v0.2 with our client review
-│   ├── RE-Doc_04_Requirements_List_v0.3.md   requirements list as received from the RE team
-│   ├── RE-Doc_04_Requirements_List_v0.4.md   requirements list v0.4 with our client review (frozen, before the StrictDoc migration)
-│   └── RE-Doc_04_Requirements_List.sdoc      requirements list from v0.4 on (StrictDoc)
+│   ├── RE-Doc_04_Requirements_List.sdoc      requirements list from v0.4 on (StrictDoc, current version)
+│   ├── 01_Inception/                         our Inception Document
+│   ├── 02_Meeting-Notes/                     elicitation meeting with TeamDHBP (summary)
+│   └── 03_SRS-Drafts/                        every SRS / requirements list version, as received or with our review
 ├── Developer - CampusNavigator/
-│   ├── CampusNavigator_Inception_Document.pdf   Inception Document by Team 9
-│   ├── SRS_CampusNavigator.sdoc                 our SRS for CampusNavigator, v1.0 (StrictDoc, source of truth)
-│   └── SRS_CampusNavigator.md                   frozen Markdown version 0.2 (rev.), before the StrictDoc migration
+│   ├── SRS_CampusNavigator.sdoc              our SRS, v1.0 (StrictDoc, source of truth)
+│   ├── 01_Inception/                         Inception Document by Team 9
+│   ├── 02_Meeting-Notes/                     validation meeting 3: protocol (DE, EN) and handwritten notes
+│   ├── 03_SRS-Drafts/                        Markdown versions of our SRS (v0.2, v0.3, v1.0)
+│   └── 04_Customer-Feedback/                 written feedback on SRS v0.2 (TBD answers of Team 9, review notes)
 ├── scripts/build-docs.sh   builds both documents into output/site
 ├── site/index.html         landing page of the published site
 ├── tools/                  Markdown ⇄ .sdoc: sdoc2md.py (export) and the one-off converters (re-import a new version from the other team)
@@ -35,6 +36,8 @@ In this project every team has two roles:
 ├── zerops-import.yaml      one-time Zerops project creation
 └── .github/workflows/strictdoc.yml   CI: the build must succeed on every push and PR
 ```
+
+File names in the subfolders start with the date of the document (`YYYY-MM-DD_…`), so each folder lists in chronological order. Only the `.sdoc` file at the top of each project folder is a StrictDoc document; everything in the numbered folders is kept as it was received or written.
 
 ## Working with the requirements (StrictDoc)
 
@@ -90,12 +93,16 @@ The YouTrack links point to Luca's YouTrack knowledge base, so you need access t
 
 | Document | Version | Date | Author | Changes | File | YouTrack |
 |---|---|---|---|---|---|---|
-| Inception Document | – | 24.11.2026 | DHBWLingo | Project idea submitted for the project exchange | [PDF](Client%20-%20DHBW%20Coach/DHBW_Coach_Inception_Document.pdf) | [DHBW-A-141](https://lucaperri.youtrack.cloud/articles/DHBW-A-141) (draft) |
+| Inception Document | – | 24.11.2026 | DHBWLingo | Project idea submitted for the project exchange | [PDF](Client%20-%20DHBW%20Coach/01_Inception/2026-11-23_DHBW-Coach_Inception-Document.pdf) | [DHBW-A-141](https://lucaperri.youtrack.cloud/articles/DHBW-A-141) (draft) |
 | SRS | 0.1 | 27.11.2026 | TeamDHBP (RE) | Draft after the client review meeting | – | – |
-| SRS | 0.2 | 28.11.2026 | DHBWLingo (client) | "Status" and "Notes" columns added to all tables, first client review. Open: C-001, FR-013, NFR-004, NFR-005, Moodle interface, KL-001, KL-003, KL-004, KL-006 | [MD](Client%20-%20DHBW%20Coach/SRS_DHBW_Coach_v0.2.md) | [DHBW-A-145](https://lucaperri.youtrack.cloud/articles/DHBW-A-145) |
-| Requirements List (RE-Doc 04) | 0.3 | 27.11.2026 | TeamDHBP (RE) | All requirements revised. Replaces the SRS above, which was outdated. Received under the file name `..._v0.2.md` | [MD](Client%20-%20DHBW%20Coach/RE-Doc_04_Requirements_List_v0.3.md) | – |
-| Requirements List (RE-Doc 04) | 0.4 | 30.11.2026 | DHBWLingo (client) | TBD-01 to TBD-08 answered, TBD-09 scoring rule added, open items in §5.1, v0.2 clarification points carried over in §5.2 | [MD](Client%20-%20DHBW%20Coach/RE-Doc_04_Requirements_List_v0.4.md) | [DHBW-A-146](https://lucaperri.youtrack.cloud/articles/DHBW-A-146) |
+| SRS | 0.2 | 28.11.2026 | DHBWLingo (client) | "Status" and "Notes" columns added to all tables, first client review. Open: C-001, FR-013, NFR-004, NFR-005, Moodle interface, KL-001, KL-003, KL-004, KL-006 | [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-11-28_SRS_v0.2_client-review.md) | [DHBW-A-145](https://lucaperri.youtrack.cloud/articles/DHBW-A-145) |
+| Requirements List (RE-Doc 04) | 0.3 | 27.11.2026 | TeamDHBP (RE) | All requirements revised. Replaces the SRS above, which was outdated. Received under the file name `..._v0.2.md` | [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-11-27_Requirements-List_v0.3_TeamDHBP.md) | – |
+| Requirements List (RE-Doc 04) | 0.3 | 30.11.2026 | DHBWLingo (client) | Our working copy of v0.3 with a "Notes" column on the TBD list (answers before v0.4) | [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-11-30_Requirements-List_v0.3_client-notes.md) | – |
+| Requirements List (RE-Doc 04) | 0.4 | 30.11.2026 | DHBWLingo (client) | TBD-01 to TBD-08 answered, TBD-09 scoring rule added, open items in §5.1, v0.2 clarification points carried over in §5.2 | [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-11-30_Requirements-List_v0.4_client-review.md) | [DHBW-A-146](https://lucaperri.youtrack.cloud/articles/DHBW-A-146) |
 | Requirements List (RE-Doc 04) | 0.4 | 30.11.2026 | DHBWLingo (client) | Migrated to StrictDoc. Content unchanged; TBD "Used in" links and cross-references between requirements are now explicit relations | [SDOC](Client%20-%20DHBW%20Coach/RE-Doc_04_Requirements_List.sdoc) | – |
+| SRS | 0.4 | 30.11.2026 | TeamDHBP (RE) | Full SRS with use cases UC-01 to UC-26, draft for the final review (Word original and a Markdown conversion) | [DOCX](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v0.4_TeamDHBP.docx), [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v0.4_TeamDHBP.md) | – |
+
+Meeting notes: [elicitation meeting with TeamDHBP, 26.11.2026](Client%20-%20DHBW%20Coach/02_Meeting-Notes/2026-11-26_Elicitation-Meeting_TeamDHBP.md).
 
 Overview page in YouTrack: [Client - DHBW Coach (DHBW-A-144)](https://lucaperri.youtrack.cloud/articles/DHBW-A-144).
 
@@ -103,12 +110,14 @@ Overview page in YouTrack: [Client - DHBW Coach (DHBW-A-144)](https://lucaperri.
 
 | Document | Version | Date | Author | Changes | File | YouTrack |
 |---|---|---|---|---|---|---|
-| Inception Document | – | 18.11.2026 | Team 9 | Project idea of the customer | [PDF](Developer%20-%20CampusNavigator/CampusNavigator_Inception_Document.pdf) | – |
+| Inception Document | – | 18.11.2026 | Team 9 | Project idea of the customer | [PDF](Developer%20-%20CampusNavigator/01_Inception/2026-11-18_CampusNavigator_Inception-Document.pdf) | – |
 | SRS | 0.1 | 24.11.2026 | DHBWLingo (RE) | First draft from the Inception Document and elicitation session 1 | – | – |
-| SRS | 0.2 | 25.11.2026 | DHBWLingo (RE) | Verification and performance requirements softened, appointment booking removed (now TBD-14) | [MD](Developer%20-%20CampusNavigator/SRS_CampusNavigator.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
-| SRS | 0.2 (rev.) | 26.11.2026 | DHBWLingo (RE) | Abstract user class "User" added, sources and TBD references reviewed, use-case diagram aligned (see Appendix D) | [MD](Developer%20-%20CampusNavigator/SRS_CampusNavigator.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
+| SRS | 0.2 | 25.11.2026 | DHBWLingo (RE) | Verification and performance requirements softened, appointment booking removed (now TBD-14) | [MD](Developer%20-%20CampusNavigator/03_SRS-Drafts/2026-11-26_SRS_v0.2.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
+| SRS | 0.2 (rev.) | 26.11.2026 | DHBWLingo (RE) | Abstract user class "User" added, sources and TBD references reviewed, use-case diagram aligned (see Appendix D) | [MD](Developer%20-%20CampusNavigator/03_SRS-Drafts/2026-11-26_SRS_v0.2.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
 | SRS | 0.2 (rev.) | 30.11.2026 | DHBWLingo (RE) | Migrated to StrictDoc. Content unchanged; references, open TBDs and use-case coverage are now explicit relations | [SDOC](Developer%20-%20CampusNavigator/SRS_CampusNavigator.sdoc) | – |
-| SRS | 0.3 | 01.12.2026 | DHBWLingo (RE) | Results of validation meeting 3 with Team 9: all TBDs closed, priorities removed, self-registration, consultation appointments, invitations and booking limit, notifications, navigation handoff to the default map app, static calendar import split from subscriptions, DSGVO and data residency (C-05, C-06, §5.6), use cases UC1 to UC20 written out (see Appendix D) | – | – (draft in AFFiNE) |
-| SRS | 1.0 | 01.12.2026 | DHBWLingo (RE) | Approved by Team 9 (RE2): all requirements Agreed; language, accessibility (WCAG 2.1 AA), reliability, performance (normal network conditions defined), capacity (50 concurrent users) and security requirements added; BR-09 workstation limit; invitations no longer count towards the booking limit | [SDOC](Developer%20-%20CampusNavigator/SRS_CampusNavigator.sdoc) | – (in AFFiNE) |
+| SRS | 0.3 | 01.12.2026 | DHBWLingo (RE) | Results of validation meeting 3 with Team 9: all TBDs closed, priorities removed, self-registration, consultation appointments, invitations and booking limit, notifications, navigation handoff to the default map app, static calendar import split from subscriptions, DSGVO and data residency (C-05, C-06, §5.6), use cases UC1 to UC20 written out (see Appendix D) | [MD](Developer%20-%20CampusNavigator/03_SRS-Drafts/2026-12-01_SRS_v0.3.md) | – (draft in AFFiNE) |
+| SRS | 1.0 | 01.12.2026 | DHBWLingo (RE) | Approved by Team 9 (RE2): all requirements Agreed; language, accessibility (WCAG 2.1 AA), reliability, performance (normal network conditions defined), capacity (50 concurrent users) and security requirements added; BR-09 workstation limit; invitations no longer count towards the booking limit | [SDOC](Developer%20-%20CampusNavigator/SRS_CampusNavigator.sdoc), [MD](Developer%20-%20CampusNavigator/03_SRS-Drafts/2026-12-01_SRS_v1.0.md) | – (in AFFiNE) |
+
+Meeting notes: validation meeting 3 on 01.12.2026, protocol [DE](Developer%20-%20CampusNavigator/02_Meeting-Notes/2026-12-01_Validation-Meeting-3_Protocol_DE.pdf) / [EN](Developer%20-%20CampusNavigator/02_Meeting-Notes/2026-12-01_Validation-Meeting-3_Protocol_EN.pdf) and [handwritten notes](Developer%20-%20CampusNavigator/02_Meeting-Notes/2026-12-01_Validation-Meeting-3_Handwritten-Notes.pdf). Written feedback on v0.2: [TBD answers of Team 9](Developer%20-%20CampusNavigator/04_Customer-Feedback/2026-12-01_TBD-Answers_Team9.md) (given before meeting 3; some answers changed in the meeting) and [review notes](Developer%20-%20CampusNavigator/04_Customer-Feedback/2026-11-30_Review-Notes_SRS-v0.2.md).
 
 Project overview (timeline, grading, phase checklist): [SWE Project Part I (DHBW-A-140)](https://lucaperri.youtrack.cloud/articles/DHBW-A-140).
