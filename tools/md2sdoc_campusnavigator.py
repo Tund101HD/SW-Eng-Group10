@@ -47,7 +47,7 @@ ELEMENTS:
     REQUIRED: True
   - TITLE: PRIORITY
     TYPE: SingleChoice(Must, Should, Could, Won't)
-    REQUIRED: True
+    REQUIRED: False
   - TITLE: SOURCE
     TYPE: String
     REQUIRED: True
@@ -67,6 +67,9 @@ ELEMENTS:
   - TYPE: Parent
     ROLE: Pending
     REVERSE_ROLE: Affects
+  - TYPE: Parent
+    ROLE: Decided by
+    REVERSE_ROLE: Decides
 - TAG: CONSTRAINT
   FIELDS:
   - TITLE: UID
@@ -81,6 +84,9 @@ ELEMENTS:
   - TITLE: VERIFICATION
     TYPE: SingleChoice(Unit tests, Inspection, None)
     REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Elicited, Draft, Open, Agreed)
+    REQUIRED: False
   RELATIONS:
   - TYPE: Parent
     ROLE: References
@@ -88,6 +94,9 @@ ELEMENTS:
   - TYPE: Parent
     ROLE: Pending
     REVERSE_ROLE: Affects
+  - TYPE: Parent
+    ROLE: Decided by
+    REVERSE_ROLE: Decides
 - TAG: ASSUMPTION
   FIELDS:
   - TITLE: UID
@@ -99,6 +108,9 @@ ELEMENTS:
   - TITLE: SOURCE
     TYPE: String
     REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Elicited, Draft, Open, Agreed)
+    REQUIRED: False
   RELATIONS:
   - TYPE: Parent
     ROLE: References
@@ -106,6 +118,9 @@ ELEMENTS:
   - TYPE: Parent
     ROLE: Pending
     REVERSE_ROLE: Affects
+  - TYPE: Parent
+    ROLE: Decided by
+    REVERSE_ROLE: Decides
 - TAG: TBD
   FIELDS:
   - TITLE: UID
@@ -119,6 +134,12 @@ ELEMENTS:
     REQUIRED: False
   - TITLE: BACKGROUND
     TYPE: String
+    REQUIRED: False
+  - TITLE: DECISION
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATUS
+    TYPE: SingleChoice(Open, Closed)
     REQUIRED: False
 - TAG: USE_CASE
   FIELDS:
@@ -184,8 +205,11 @@ def field(name: str, value: str, multiline: bool = False) -> str:
 
 
 def status_split(s: str):
+    """'Open (TBD-03)' -> ('Open', ['TBD-03'], ''); 'Draft (RE proposal)' -> ('Draft', [], 'RE proposal')."""
     m = re.match(r"(\w+)\s*(?:\((.*)\))?", s)
-    return m.group(1), ids_in(m.group(2) or "")
+    inner = m.group(2) or ""
+    ids = ids_in(inner)
+    return m.group(1), ids, ("" if ids else inner.strip())
 
 
 class Doc:
@@ -285,7 +309,7 @@ def convert(md: str) -> str:
             continue
         if m4:
             # "#### UC2 – Book room / workstation" -> handled by following table
-            uc = re.match(r"^(UC\d+)\s+[–-]\s+(.*)$", m4.group(1).strip())
+            uc = re.match(r"^(UC\d+[a-z]?)\s+[–-]\s+(.*)$", m4.group(1).strip())
             assert uc, ln
             i += 1
             rows = {}
@@ -332,9 +356,18 @@ def convert(md: str) -> str:
     known = set(d.nodes)
     for uid, n in d.nodes.items():
         if n["type"] == "TBD":
+            key = "decided" if n.get("STATUS") == "Closed" else "pending"
             for target in n.pop("affects_ids"):
-                if target in known and uid not in d.nodes[target]["pending"]:
-                    d.nodes[target]["pending"].append(uid)
+                if target not in known:
+                    print(f"warning: {uid} affects unknown {target}", file=sys.stderr)
+                    continue
+                lst = d.nodes[target].setdefault(key, [])
+                if uid not in lst:
+                    lst.append(uid)
+        elif n["type"] == "USE_CASE":
+            for c in [c for c in n["covers"] if c not in known]:
+                print(f"warning: {uid} covers unknown {c}", file=sys.stderr)
+            n["covers"] = [c for c in n["covers"] if c in known]
     for uid, n in d.nodes.items():
         if n["type"] in ("TBD", "USE_CASE"):
             continue
@@ -343,6 +376,8 @@ def convert(md: str) -> str:
             if ref == uid or ref not in known:
                 continue
             if ref.startswith("TBD-"):
+                if ref in n.get("decided", []):
+                    continue
                 if ref not in n["pending"]:
                     n["pending"].append(ref)
             elif ref not in n["refs"]:
@@ -389,31 +424,35 @@ def handle_id_table(d: Doc, hdr: list[str], body: list[list[str]]):
         uid = r["id"]
         if "constraint" in h:
             d.add_node(uid, {"type": "CONSTRAINT", "STATEMENT": r["constraint"],
-                             "SOURCE": r["source"], "VERIFICATION": r["verification"]})
+                             "SOURCE": r["source"], "VERIFICATION": r["verification"],
+                             "STATUS": r.get("status", "")})
         elif "assumption / dependency" in h:
             d.add_node(uid, {"type": "ASSUMPTION", "STATEMENT": r["assumption / dependency"],
-                             "SOURCE": r["source"]})
+                             "SOURCE": r["source"], "STATUS": r.get("status", "")})
         elif "question" in h:
             affects = r["affects"]
             id_part = ids_in(affects)
             rest = [p.strip() for p in affects.split(",") if not UID_RE.search(p)]
             d.add_node(uid, {"type": "TBD", "TITLE": r["question"],
                              "AFFECTS_SECTIONS": ", ".join(p for p in rest if p),
-                             "BACKGROUND": r["background"], "affects_ids": id_part})
+                             "BACKGROUND": r.get("background", ""),
+                             "DECISION": next((v for k, v in r.items() if k.startswith("decision")), ""),
+                             "STATUS": r.get("status", ""), "affects_ids": id_part})
         else:
             stmt = r.get("requirement") or r.get("rule")
-            status, tbds = status_split(r["status"])
+            status, tbds, status_note = status_split(r["status"])
+            note = "; ".join(x for x in (r.get("note") or r.get("notes", ""), status_note) if x)
             d.add_node(uid, {"type": "REQUIREMENT", "TITLE": r["title"], "STATEMENT": stmt,
-                             "PRIORITY": r["priority"], "SOURCE": r["source"],
+                             "PRIORITY": r.get("priority", ""), "SOURCE": r["source"],
                              "VERIFICATION": r["verification"], "STATUS": status,
-                             "NOTE": r.get("note", ""), "status_tbds": tbds})
+                             "NOTE": note, "status_tbds": tbds})
 
 
 FIELD_ORDER = {
     "REQUIREMENT": ["TITLE", "STATEMENT", "PRIORITY", "SOURCE", "VERIFICATION", "STATUS", "NOTE"],
-    "CONSTRAINT": ["STATEMENT", "SOURCE", "VERIFICATION"],
-    "ASSUMPTION": ["STATEMENT", "SOURCE"],
-    "TBD": ["TITLE", "AFFECTS_SECTIONS", "BACKGROUND"],
+    "CONSTRAINT": ["STATEMENT", "SOURCE", "VERIFICATION", "STATUS"],
+    "ASSUMPTION": ["STATEMENT", "SOURCE", "STATUS"],
+    "TBD": ["TITLE", "AFFECTS_SECTIONS", "BACKGROUND", "DECISION", "STATUS"],
     "USE_CASE": ["TITLE", "ACTOR", "PRECONDITION", "TRIGGER", "MAIN_FLOW",
                  "ALTERNATIVE_FLOWS", "POSTCONDITION"],
 }
@@ -444,6 +483,8 @@ def emit_node(uid: str, n: dict) -> str:
         rels.append(f"- TYPE: Parent\n  VALUE: {r}\n  ROLE: References\n")
     for r in n.get("pending", []):
         rels.append(f"- TYPE: Parent\n  VALUE: {r}\n  ROLE: Pending\n")
+    for r in n.get("decided", []):
+        rels.append(f"- TYPE: Parent\n  VALUE: {r}\n  ROLE: Decided by\n")
     for r in n.get("covers", []):
         rels.append(f"- TYPE: Parent\n  VALUE: {r}\n  ROLE: Covers\n")
     if rels:

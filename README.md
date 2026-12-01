@@ -24,7 +24,7 @@ In this project every team has two roles:
 │   └── RE-Doc_04_Requirements_List.sdoc      requirements list from v0.4 on (StrictDoc)
 ├── Developer - CampusNavigator/
 │   ├── CampusNavigator_Inception_Document.pdf   Inception Document by Team 9
-│   ├── SRS_CampusNavigator.sdoc                 our SRS for CampusNavigator (StrictDoc, source of truth)
+│   ├── SRS_CampusNavigator.sdoc                 our SRS for CampusNavigator, v1.0 (StrictDoc, source of truth)
 │   └── SRS_CampusNavigator.md                   frozen Markdown version 0.2 (rev.), before the StrictDoc migration
 ├── scripts/build-docs.sh   builds both documents into output/site
 ├── site/index.html         landing page of the published site
@@ -46,6 +46,7 @@ Both documents are StrictDoc files. Every requirement, assumption, TBD and use c
 |---|---|---|
 | `References` | requirement → requirement / BR / C / A | statement or source refers to the other node |
 | `Pending` | requirement / C / A → TBD | depends on an open question in Appendix C |
+| `Decided by` | requirement / C / A → TBD | was decided by a closed question in Appendix C (from v0.3 on) |
 | `Covers` | use case → requirement | use case realises the requirement |
 
 **DHBW Coach (`RE-Doc_04_Requirements_List.sdoc`)**
@@ -75,7 +76,7 @@ python tools/sdoc2md.py "Client - DHBW Coach/RE-Doc_04_Requirements_List.sdoc"  
 python tools/sdoc2md.py "Developer - CampusNavigator/SRS_CampusNavigator.sdoc" -o SRS.md
 ```
 
-The build script also puts both exports on the published site under `export/`. A round trip Markdown → `.sdoc` → Markdown reproduces every requirement row; only blank lines, `---` separators and the order of IDs in the "Affects" / "Used in" column (document order) can differ from a hand-written file. StrictDoc's own `--formats markdown` export uses a different, heading-per-requirement layout.
+The build script also puts both exports on the published site under `export/`. A round trip Markdown → `.sdoc` → Markdown reproduces every requirement row; only blank lines, `---` separators and the order of IDs in the "Affects" / "Used in" column (document order) can differ from a hand-written file. Remarks in a status cell such as "Draft (RE proposal)" move to the Note column, and IDs of deleted requirements are dropped from the "Affects" column (Appendix D records the deletion). StrictDoc's own `--formats markdown` export uses a different, heading-per-requirement layout.
 
 On Windows PowerShell, run the script from Git Bash or call `.venv\Scripts\strictdoc.exe` directly (script execution is blocked by the default policy).
 
@@ -107,5 +108,7 @@ Overview page in YouTrack: [Client - DHBW Coach (DHBW-A-144)](https://lucaperri.
 | SRS | 0.2 | 25.11.2026 | DHBWLingo (RE) | Verification and performance requirements softened, appointment booking removed (now TBD-14) | [MD](Developer%20-%20CampusNavigator/SRS_CampusNavigator.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
 | SRS | 0.2 (rev.) | 26.11.2026 | DHBWLingo (RE) | Abstract user class "User" added, sources and TBD references reviewed, use-case diagram aligned (see Appendix D) | [MD](Developer%20-%20CampusNavigator/SRS_CampusNavigator.md) | [DHBW-A-143](https://lucaperri.youtrack.cloud/articles/DHBW-A-143) |
 | SRS | 0.2 (rev.) | 30.11.2026 | DHBWLingo (RE) | Migrated to StrictDoc. Content unchanged; references, open TBDs and use-case coverage are now explicit relations | [SDOC](Developer%20-%20CampusNavigator/SRS_CampusNavigator.sdoc) | – |
+| SRS | 0.3 | 01.12.2026 | DHBWLingo (RE) | Results of validation meeting 3 with Team 9: all TBDs closed, priorities removed, self-registration, consultation appointments, invitations and booking limit, notifications, navigation handoff to the default map app, static calendar import split from subscriptions, DSGVO and data residency (C-05, C-06, §5.6), use cases UC1 to UC20 written out (see Appendix D) | – | – (draft in AFFiNE) |
+| SRS | 1.0 | 01.12.2026 | DHBWLingo (RE) | Approved by Team 9 (RE2): all requirements Agreed; language, accessibility (WCAG 2.1 AA), reliability, performance (normal network conditions defined), capacity (50 concurrent users) and security requirements added; BR-09 workstation limit; invitations no longer count towards the booking limit | [SDOC](Developer%20-%20CampusNavigator/SRS_CampusNavigator.sdoc) | – (in AFFiNE) |
 
 Project overview (timeline, grading, phase checklist): [SWE Project Part I (DHBW-A-140)](https://lucaperri.youtrack.cloud/articles/DHBW-A-140).

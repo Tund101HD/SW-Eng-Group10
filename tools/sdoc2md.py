@@ -86,7 +86,7 @@ class Doc:
         self.used_in: dict[str, list[str]] = defaultdict(list)  # TBD -> requirements, doc order
         for n in walk(self.doc.section_contents):
             for r in getattr(n, "relations", []) or []:
-                if r.role == "Pending":
+                if r.role in ("Pending", "Decided by"):
                     self.used_in[r.ref_uid].append(n.reserved_uid)
         grammar = self.doc.grammar
         req = grammar.elements_by_type.get("REQUIREMENT")
@@ -136,8 +136,11 @@ class SrsLayout:
     def group(self, node_type: str, nodes: list) -> str:
         if node_type == "REQUIREMENT":
             with_note = any(val(n, "NOTE") for n in nodes)
+            with_prio = any(val(n, "PRIORITY") for n in nodes)  # dropped in v0.3
             hdr = ["ID", "Title", "Requirement", "Priority", "Source", "Verification", "Status"]
             hdr[2] = "Rule" if all(n.reserved_uid.startswith("BR-") for n in nodes) else "Requirement"
+            if not with_prio:
+                hdr.remove("Priority")
             if with_note:
                 hdr.append("Note")
             rows = []
@@ -145,25 +148,33 @@ class SrsLayout:
                 status = val(n, "STATUS")
                 if status == "Open" and rels(n, "Pending"):
                     status = f"Open ({', '.join(rels(n, 'Pending'))})"
-                row = [n.reserved_uid, val(n, "TITLE"), val(n, "STATEMENT"), val(n, "PRIORITY"),
-                       val(n, "SOURCE"), val(n, "VERIFICATION"), status]
+                row = [n.reserved_uid, val(n, "TITLE"), val(n, "STATEMENT")]
+                row += [val(n, "PRIORITY")] if with_prio else []
+                row += [val(n, "SOURCE"), val(n, "VERIFICATION"), status]
                 if with_note:
                     row.append(val(n, "NOTE"))
                 rows.append(row)
             return table(hdr, rows)
         if node_type == "CONSTRAINT":
-            return table(["ID", "Constraint", "Source", "Verification"],
-                         [[n.reserved_uid, val(n, "STATEMENT"), val(n, "SOURCE"), val(n, "VERIFICATION")] for n in nodes])
+            st = any(val(n, "STATUS") for n in nodes)
+            return table(["ID", "Constraint", "Source", "Verification"] + (["Status"] if st else []),
+                         [[n.reserved_uid, val(n, "STATEMENT"), val(n, "SOURCE"), val(n, "VERIFICATION")]
+                          + ([val(n, "STATUS")] if st else []) for n in nodes])
         if node_type == "ASSUMPTION":
-            return table(["ID", "Assumption / dependency", "Source"],
-                         [[n.reserved_uid, val(n, "STATEMENT"), val(n, "SOURCE")] for n in nodes])
+            st = any(val(n, "STATUS") for n in nodes)
+            return table(["ID", "Assumption / dependency", "Source"] + (["Status"] if st else []),
+                         [[n.reserved_uid, val(n, "STATEMENT"), val(n, "SOURCE")]
+                          + ([val(n, "STATUS")] if st else []) for n in nodes])
         if node_type == "TBD":
+            # v0.2: Background column (open TBDs); v0.3: Decision + Status (closed TBDs)
+            cols = [(f, h) for f, h in (("BACKGROUND", "Background"), ("DECISION", "Decision (meeting 3, put into concrete words)"),
+                                        ("STATUS", "Status")) if any(val(n, f) for n in nodes)]
             rows = []
             for n in nodes:
                 affects = self.d.used_in.get(n.reserved_uid, []) + (
                     [val(n, "AFFECTS_SECTIONS")] if val(n, "AFFECTS_SECTIONS") else [])
-                rows.append([n.reserved_uid, val(n, "TITLE"), ", ".join(affects), val(n, "BACKGROUND")])
-            return table(["ID", "Question", "Affects", "Background"], rows)
+                rows.append([n.reserved_uid, val(n, "TITLE"), ", ".join(affects)] + [val(n, f) for f, _ in cols])
+            return table(["ID", "Question", "Affects"] + [h for _, h in cols], rows)
         if node_type == "USE_CASE":
             out = []
             for n in nodes:
