@@ -1,0 +1,181 @@
+@startuml OOA
+' Object-oriented analysis: DHBW Coach
+' 1:1 conversion of OOA.drawio (PR #1, "object oriented analysis")
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty methods
+hide circle
+
+' ---------- Users ----------
+abstract class User {
+  - username: String {unique}
+  - /password: String
+  - received_notifications: vec[uint]
+  - deactivated: bool
+  - logged_in: bool
+}
+
+class Student {
+  - name: String
+  - matrikel: uint {unique, readonly}
+  - completions: vec<TaskCompletions>
+  - updated_tasks: vec<*Task>
+  - courses: vec<*Course>
+}
+
+class Lecturer {
+  - name: String
+}
+
+class Admin
+
+class TaskCompletion {
+  - task: *Task
+  - awarded_points: uint
+  - elapsed_time: Duration
+}
+
+User <|-- Student
+User <|-- Lecturer
+User <|-- Admin
+
+Student "1" --> "*" TaskCompletion
+
+' ---------- Notifications ----------
+class "Notification Service" as NotificationService {
+  - notifications: vec<Notification>
+}
+
+class Notification {
+  - message: String
+  - id: uint {readonly, unique}
+}
+
+User "*" -- "*" Notification
+NotificationService "1" *-- "*" Notification
+
+' ---------- Course ----------
+class Course {
+  - name: String
+  - lecturer: *Lecturer
+  - release_date: Date
+  - learning_path: LearningPath
+  - material: vec<DownloadFile>
+  - forum: Forum
+  - leaderboard: Leaderboard
+}
+
+class Leaderboard {
+  - participants: vec<*Student>
+}
+
+class Forum {
+  - posts: vec<ForumPost>
+}
+
+class ForumPost {
+  - title: String
+  - contents: String
+  - attachments: vec<DownloadFile>
+  - verified: bool
+}
+
+Student "*" -- "*" Course
+Lecturer "1" --o "*" Course
+Course *-- Leaderboard
+Course *-- Forum
+Forum "1" *-- "*" ForumPost
+
+' ---------- Files ----------
+class DownloadFile {
+  - name: String
+  - local_path: String
+}
+
+class PDF
+
+DownloadFile <|-- PDF
+Course "*" -- "*" DownloadFile
+
+' ---------- Learning path ----------
+class "Learning Path" as LearningPath {
+  - sections: vec<Section>
+}
+
+class Section {
+  - path_points: vec<PathPoint>
+  - final_test: Test
+}
+
+class "Path Point" as PathPoint {
+  - tasks: vec<Task>
+  - attached_docs: vec<PDF>
+}
+
+class Test {
+  - tasks: vec<Task>
+}
+
+Course *-- LearningPath
+LearningPath "1" *-- "*" Section
+Section "1" *-- "*" PathPoint
+Section *-- Test
+PathPoint "*" -- "*" PDF
+
+' ---------- Tasks ----------
+abstract class Task {
+  - name: String
+  - description: String
+  - hint: String
+  - awarded_points: uint
+  - estimated_time: Duration
+  - comments: vec<Comment>
+}
+
+class Comment {
+  - author: String
+  - message: String
+  - date_posted: Date
+  - reply: opt<String>
+}
+
+class TaskMultipleChoice {
+  - options: vec<String>
+  - correct_option: uint
+}
+
+class TaskNumerical {
+  - answer: double
+}
+
+class TaskMathematical {
+  - answer: String
+}
+
+PathPoint "1" o-- "1..*" Task
+Test "1" o-- "1..*" Task
+Task "1" *-- "*" Comment
+Task <|-- TaskMultipleChoice
+Task <|-- TaskNumerical
+Task <|-- TaskMathematical
+
+note as N
+  <b>Additional notes</b>
+  - vec<> is an ordered and contiguous list
+  - opt<> is an "optional", containing either nothing or a value of the specified type
+  - Duration is a representation of a time duration
+  - Date stores a date
+  - DownloadFile represents a reference to an uploaded file that can be downloaded
+  - PDF is a specialisation of DownloadFile whose extension may only be PDF
+
+  - Non-specified multiplicities are assumed to be 1
+  - Getters and setters are omitted in this representation
+
+  - Relationships of Admin are left out due to complexity (admin has access to everything)
+  - Relationships of DownloadFile are left out due to complexity (many unrelated classes need DownloadFile)
+  - Associations with NotificationService are left out due to complexity
+    (many unrelated classes need to interact with NotificationService)
+end note
+
+@enduml
