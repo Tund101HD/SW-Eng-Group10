@@ -1,0 +1,44 @@
+@startuml UC-3_Community-Gamification
+' DHBW Coach – refined use-case model, diagram 3 of 4: Community and gamification (UC-15 ... UC-22)
+' Source: SRS v1.1, section 4.7–4.10 and Appendix B
+title DHBW Coach – Use Cases 3: Community and Gamification
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "User" as User
+actor "Student" as Student
+actor "Lecturer" as Lecturer
+actor "Administrator" as Admin
+actor "Push Notification\nService" as Push <<system>>
+
+User <|-- Student
+User <|-- Lecturer
+User <|-- Admin
+
+rectangle "DHBW Coach" {
+  usecase "UC-15 Ask question on task" as UC15
+  usecase "UC-16 Post in course forum" as UC16
+  usecase "UC-17 Comment on\nforum post" as UC17
+  usecase "UC-18 Verify forum post" as UC18
+  usecase "UC-19 View leaderboard" as UC19
+  usecase "UC-20 Set leaderboard\nparticipation" as UC20
+  usecase "UC-21 View notifications" as UC21
+  usecase "UC-22 Manage notification\nsettings" as UC22
+}
+
+Student -- UC15
+Student -- UC16
+Student -- UC17
+Student -- UC19
+Student -- UC20
+Lecturer -- UC16
+Lecturer -- UC17
+Lecturer -- UC18
+Lecturer -- UC19
+User -- UC21
+User -- UC22
+
+UC17 -- Push
+UC21 -- Push
+@enduml

@@ -1,0 +1,39 @@
+@startuml UC-2_Content-Management
+' DHBW Coach – refined use-case model, diagram 2 of 4: Content management (UC-09 ... UC-14)
+' Source: SRS v1.1, section 4.5–4.7 and Appendix B
+title DHBW Coach – Use Cases 2: Content Management
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Lecturer" as Lecturer
+actor "Administrator" as Admin
+actor "Push Notification\nService" as Push <<system>>
+
+rectangle "DHBW Coach" {
+  usecase "UC-09 Upload course\nmaterial" as UC09
+  usecase "UC-10 Review and release\nlearning path" as UC10
+  usecase "UC-11 Edit learning path" as UC11
+  usecase "UC-12 View task statistics" as UC12
+  usecase "UC-13 Review submitted\nanswers" as UC13
+  usecase "UC-14 Handle task\ncomments" as UC14
+}
+
+Lecturer -- UC09
+Lecturer -- UC10
+Lecturer -- UC11
+Lecturer -- UC12
+Lecturer -- UC13
+Lecturer -- UC14
+
+UC10 -- Admin
+UC11 -- Admin
+UC13 -- Admin
+UC10 -- Push
+
+note right of UC10
+  Generated content can only be released
+  after a lecturer of the course has
+  reviewed it (FR-CONT-018).
+end note
+@enduml

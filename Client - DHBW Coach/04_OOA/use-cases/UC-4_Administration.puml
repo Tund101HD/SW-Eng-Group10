@@ -1,0 +1,42 @@
+@startuml UC-4_Administration
+' DHBW Coach – refined use-case model, diagram 4 of 4: Administration (UC-23 ... UC-26, shared UC-10, UC-11, UC-13)
+' Source: SRS v1.1, section 4.2, 4.5, 4.11 and Appendix B
+title DHBW Coach – Use Cases 4: Administration
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Administrator" as Admin
+actor "Lecturer" as Lecturer
+actor "Push Notification\nService" as Push <<system>>
+
+rectangle "DHBW Coach" {
+  usecase "UC-23 Manage courses" as UC23
+  usecase "UC-24 Assign lecturer\nto course" as UC24
+  usecase "UC-25 Handle course\nrequest" as UC25
+  usecase "UC-26 Manage user\naccounts" as UC26
+  usecase "UC-10 Review and release\nlearning path" as UC10
+  usecase "UC-11 Edit learning path" as UC11
+  usecase "UC-13 Review submitted\nanswers" as UC13
+}
+
+Admin -- UC23
+Admin -- UC24
+Admin -- UC25
+Admin -- UC26
+Admin -- UC10
+Admin -- UC11
+Admin -- UC13
+
+UC10 -- Lecturer
+UC11 -- Lecturer
+UC13 -- Lecturer
+UC10 -- Push
+
+note right of UC25
+  Approval: student becomes member,
+  new course notification (FR-NOT-006).
+  Rejection: in-app notification
+  only (FR-NOT-008).
+end note
+@enduml

@@ -1,0 +1,298 @@
+@startuml OOA
+' DHBW Coach – Object-Oriented Analysis: problem-domain class diagram
+' Method: linguistic analysis (Section V, slides 100-121) on SRS v1.1 (2026-12-01, accepted by the customer).
+' Nouns -> classes, verb phrases -> named associations, link attributes -> association class.
+' Technology-independent: no software modules, containers, pointers or visibility of design.
+
+title DHBW Coach – Analysis Class Diagram (Problem Domain)
+
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam packageStyle rectangle
+skinparam packageBorderColor #888888
+skinparam packageFontStyle italic
+hide empty methods
+hide empty members
+hide circle
+
+' ================= Users and courses =================
+abstract class User {
+  - userId: String {id, readOnly}
+  - name: String
+  - dhbwAccount: String {unique}
+  - deactivated: bool = false
+  - activeNotificationTypes: NotificationType [0..4]
+}
+
+class Student {
+  - matriculationNumber: String {unique, readOnly}
+  - coursesConfirmed: bool = false
+  - leaderboardParticipation: bool = false
+}
+
+class Lecturer
+class Administrator
+
+class Course {
+  - courseId: String {id, readOnly}
+  - name: String
+  - courseRun: String
+  - runEnd: Date
+  - state: CourseState = ACTIVE
+}
+
+class Cohort {
+  - cohortId: String {id, readOnly}
+  - name: String
+  - endOfStudies: Date
+}
+
+class MembershipRequest {
+  - requestId: String {id, readOnly}
+  - requestedAt: Time
+  - state: RequestState = PENDING
+  - decidedAt: Time [0..1]
+}
+
+User <|-- Student
+User <|-- Lecturer
+User <|-- Administrator
+
+Student "*" -- "*" Course : is member of >
+Lecturer "*" -- "*" Course : is assigned to >
+Administrator "*" -- "*" Course : manages >
+Student "1" -- "*" MembershipRequest : submits >
+MembershipRequest "*" -- "1" Course : for >
+Administrator "0..1" -- "*" MembershipRequest : decides on >
+Course "*" -- "1" Cohort : belongs to >
+Student "*" -- "1" Cohort : belongs to >
+
+' ================= Content creation =================
+class CourseMaterial {
+  - materialId: String {id, readOnly}
+  - fileName: String
+  - type: MaterialType
+  - uploadedAt: Time
+}
+
+Lecturer "1" -- "*" CourseMaterial : uploads >
+Course "1" -- "*" CourseMaterial : contains >
+
+' ================= Learning path =================
+class LearningPath {
+  - learningPathId: String {id, readOnly}
+  - state: ReleaseState = DRAFT
+  - generated: bool
+  - releasedAt: Time [0..1]
+}
+
+class Section {
+  - sectionId: String {id, readOnly}
+  - title: String
+  - position: int
+  - scheduledRelease: Date [0..1]
+}
+
+class PathPoint {
+  - pathPointId: String {id, readOnly}
+  - title: String
+  - position: int
+}
+
+class FinalTest {
+  - finalTestId: String {id, readOnly}
+}
+
+Course "1" *-- "1" LearningPath : has >
+LearningPath "1" *-- "1..*" Section : consists of >
+Section "1" *-- "1..*" PathPoint : consists of >
+Section "1" *-- "1" FinalTest : ends with >
+LearningPath ..> CourseMaterial : generated from >
+PathPoint "*" -- "*" CourseMaterial : has attached PDF >
+Lecturer "0..1" -- "*" LearningPath : reviews >
+
+class PathPointProgress {
+  - /completed: bool
+  - changed: bool = false
+}
+
+Student "*" -- "*" PathPoint : works through >
+(Student, PathPoint) .. PathPointProgress
+
+' ================= Tasks and evaluation =================
+abstract class Task {
+  - taskId: String {id, readOnly}
+  - title: String
+  - question: String
+  - solution: String
+  - estimatedTime: Duration
+  - maxPoints: int = 4 {readOnly}
+  - version: int = 1
+  - /shareIncorrect: double
+  - /averageProcessingTime: Duration
+}
+
+class MultipleChoiceTask {
+  - options: String [2..*]
+  - correctOption: int
+}
+
+class NumericalTask {
+  - correctResult: double
+  - tolerance: double = 1 %
+}
+
+class ExpressionTask {
+  - correctExpression: String
+}
+
+class Hint {
+  - text: String
+  - pageNumber: int [0..1]
+}
+
+class Answer {
+  - answerId: String {id, readOnly}
+  - value: String
+  - attemptNumber: int
+  - submittedAt: Time
+  - correct: bool
+}
+
+class TaskCompletion {
+  - completedAt: Time
+  - processingTime: Duration
+  - attempts: int
+  - firstAnswerCorrect: bool
+  - solutionShown: bool
+  - /points: int
+}
+
+Task <|-- MultipleChoiceTask
+Task <|-- NumericalTask
+Task <|-- ExpressionTask
+
+PathPoint "0..1" -- "1..*" Task : contains >
+FinalTest "0..1" -- "1..*" Task : consists of transfer >
+Task "1" -- "1" Hint : offers >
+Hint "*" -- "0..1" CourseMaterial : references >
+Student "1" -- "*" Answer : submits >
+Answer "*" -- "1" Task : answers >
+Student "*" -- "*" Task : has completed >
+(Student, Task) .. TaskCompletion
+
+' ================= Task comments =================
+class TaskComment {
+  - commentId: String {id, readOnly}
+  - text: String
+  - createdAt: Time
+}
+
+class Reply {
+  - replyId: String {id, readOnly}
+  - text: String
+  - createdAt: Time
+}
+
+Student "1" -- "*" TaskComment : writes >
+TaskComment "*" -- "1" Task : is about >
+Lecturer "1" -- "*" Reply : writes >
+TaskComment "1" -- "*" Reply : is answered by >
+
+' ================= Course forum =================
+class Forum {
+  - forumId: String {id, readOnly}
+}
+
+class ForumPost {
+  - postId: String {id, readOnly}
+  - title: String
+  - text: String
+  - createdAt: Time
+  - verified: bool = false
+}
+
+class ForumComment {
+  - commentId: String {id, readOnly}
+  - text: String
+  - createdAt: Time
+}
+
+class Attachment {
+  - attachmentId: String {id, readOnly}
+  - fileName: String
+}
+
+Course "1" *-- "1" Forum : has >
+Forum "1" -- "*" ForumPost : contains >
+User "1" -- "*" ForumPost : writes >
+ForumPost "1" -- "*" Attachment : has >
+ForumPost "1" -- "*" ForumComment : is commented by >
+User "1" -- "*" ForumComment : writes >
+Lecturer "0..1" -- "*" ForumPost : verifies >
+
+' ================= Points and leaderboard =================
+class Leaderboard {
+  - leaderboardId: String {id, readOnly}
+}
+
+Course "1" -- "1" Leaderboard : has >
+Leaderboard "*" -- "*" Student : ranks participating >
+
+' ================= Notifications =================
+class Notification {
+  - notificationId: String {id, readOnly}
+  - type: NotificationType
+  - message: String
+  - sentAt: Time
+  - read: bool = false
+}
+
+User "1" -- "*" Notification : receives >
+
+' ================= Enumerations and legend =================
+enum NotificationType {
+  CHANGE_NOTIFICATION
+  PRACTICE_REMINDER
+  NEW_COURSE
+  FORUM_RESPONSE
+  REQUEST_REJECTED
+}
+
+enum CourseState {
+  ACTIVE
+  ARCHIVED
+}
+
+enum ReleaseState {
+  DRAFT
+  RELEASED
+}
+
+enum RequestState {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum MaterialType {
+  TASK_SHEET
+  LECTURE_SLIDES
+  OTHER
+}
+
+legend right
+  <b>Legend</b>
+  ——  Association (name = verb phrase from the SRS, > = reading direction)
+  ◆——  Composition (part cannot exist without the whole)
+  - - >  Usage / dependency
+  ——▷  Generalization
+  1  Exactly one    *  Many (0..*)    0..1  Zero or one    1..*  At least one
+  /attr  Derived attribute    {id}  Identifies the object    {readOnly}  Not changed after creation
+  TaskCompletion, PathPointProgress  Association classes (link attributes of Student – Task / PathPoint)
+  REQUEST_REJECTED is always delivered (FR-NOT-008); the other four types can be switched off (FR-NOT-004/005)
+  <b>Source:</b> SRS v1.1 (FR-AUTH … FR-ADM, NFR), linguistic analysis
+end legend
+
+@enduml
