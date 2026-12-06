@@ -9,7 +9,7 @@
 
 ## 1 Introduction
 
-This doc covers the object-oriented analysis (OOA) for DHBW Coach. We describe the problem domain. The classes are concepts of the domain (courses, tasks, points), and not intended to reflect software modules. Technology is deliberately left open as referred with the lecturer. This analysis is based (only) on v1.1 of the SRS document.
+This doc covers the object-oriented analysis (OOA) for DHBW Coach. We describe the problem domain. The classes are concepts of the domain (courses, tasks, points), and not intended to reflect software modules. Technology is deliberately left open as agreed with the lecturer. This analysis is based (only) on v1.1 of the SRS document.
 The document contains the following analysis artifacts:
 
 | # | Artifact | Section | Source files (`04_OOA/`) |
