@@ -20,13 +20,15 @@ In this project every team has two roles:
 │   ├── RE-Doc_04_Requirements_List.sdoc      requirements list from v0.4 on (StrictDoc, current version)
 │   ├── 01_Inception/                         our Inception Document
 │   ├── 02_Meeting-Notes/                     elicitation meeting with TeamDHBP (summary)
-│   └── 03_SRS-Drafts/                        every SRS / requirements list version, as received or with our review
+│   ├── 03_SRS-Drafts/                        every SRS / requirements list version, as received or with our review
+│   └── 04_OOA/                               object-oriented analysis: class diagram (PlantUML source OOA.puml, rendered OOA.svg)
 ├── Developer - CampusNavigator/
 │   ├── SRS_CampusNavigator.sdoc              our SRS, v1.0 (StrictDoc, source of truth)
 │   ├── 01_Inception/                         Inception Document by Team 9
 │   ├── 02_Meeting-Notes/                     validation meeting 3: protocol (DE, EN) and handwritten notes
 │   ├── 03_SRS-Drafts/                        Markdown versions of our SRS (v0.2, v0.3, v1.0)
 │   └── 04_Reviews/                           reviews of SRS v0.2: Team 9's written TBD answers, our internal review notes
+├── AI-Usage-Record.md      AI Usage Record for Part I (copy of the record kept in YouTrack DHBW-A-140)
 ├── scripts/build-docs.sh   builds both documents into output/site
 ├── site/index.html         landing page of the published site
 ├── tools/                  Markdown ⇄ .sdoc: sdoc2md.py (export) and the one-off converters (re-import a new version from the other team)
@@ -101,6 +103,8 @@ The YouTrack links point to Luca's YouTrack knowledge base, so you need access t
 | Requirements List (RE-Doc 04) | 0.4 | 30.11.2026 | DHBWLingo (client) | TBD-01 to TBD-08 answered, TBD-09 scoring rule added, open items in §5.1, v0.2 clarification points carried over in §5.2 | [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-11-30_Requirements-List_v0.4_client-review.md) | [DHBW-A-146](https://lucaperri.youtrack.cloud/articles/DHBW-A-146) |
 | Requirements List (RE-Doc 04) | 0.4 | 30.11.2026 | DHBWLingo (client) | Migrated to StrictDoc. Content unchanged; TBD "Used in" links and cross-references between requirements are now explicit relations | [SDOC](Client%20-%20DHBW%20Coach/RE-Doc_04_Requirements_List.sdoc) | – |
 | SRS | 0.4 | 30.11.2026 | TeamDHBP (RE) | Full SRS with use cases UC-01 to UC-26, draft for the final review (Word original and a Markdown conversion) | [DOCX](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v0.4_TeamDHBP.docx), [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v0.4_TeamDHBP.md) | – |
+| SRS | 1.1 | 01.12.2026 | TeamDHBP (RE) | Final version, accepted by the customer in the client review meeting of 01.12.2026: TBDs resolved, new FR-CONT-018, FR-CRS-007/008, FR-NOT-008, FR-ADM-011 … 014, NFR-PERF-003; requirements history (Appendix D) | [PDF](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v1.1_TeamDHBP.pdf) | – |
+| OOA class diagram | – | 06.12.2026 | DHBWLingo | Problem-domain class diagram from SRS v1.1 (linguistic analysis, Section V of the lecture) | [PUML](Client%20-%20DHBW%20Coach/04_OOA/OOA.puml), [SVG](Client%20-%20DHBW%20Coach/04_OOA/OOA.svg) | – |
 
 Meeting notes: [elicitation meeting with TeamDHBP, 26.11.2026](Client%20-%20DHBW%20Coach/02_Meeting-Notes/2026-11-26_Elicitation-Meeting_TeamDHBP.md).
 

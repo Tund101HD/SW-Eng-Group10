@@ -1,6 +1,6 @@
 @startuml OOA
 ' DHBW Coach – Object-Oriented Analysis: problem-domain class diagram
-' Method: linguistic analysis (Section V, slides 100-121) on SRS v0.4 (2026-12-01).
+' Method: linguistic analysis (Section V, slides 100-121) on SRS v1.1 (2026-12-01, accepted by the customer).
 ' Nouns -> classes, verb phrases -> named associations, link attributes -> association class.
 ' Technology-independent: no software modules, containers, pointers or visibility of design.
 
@@ -38,6 +38,14 @@ class Course {
   - courseId: String {id, readOnly}
   - name: String
   - courseRun: String
+  - runEnd: Date
+  - state: CourseState = ACTIVE
+}
+
+class Cohort {
+  - cohortId: String {id, readOnly}
+  - name: String
+  - endOfStudies: Date
 }
 
 class MembershipRequest {
@@ -56,7 +64,9 @@ Lecturer "*" -- "*" Course : is assigned to >
 Administrator "1" -- "*" Course : manages >
 Student "1" -- "*" MembershipRequest : submits >
 MembershipRequest "*" -- "1" Course : for >
-Administrator "0..1" -- "*" MembershipRequest : approves >
+Administrator "0..1" -- "*" MembershipRequest : decides on >
+Course "*" -- "1" Cohort : belongs to >
+Student "*" -- "1" Cohort : belongs to >
 
 ' ================= Content creation =================
 class CourseMaterial {
@@ -73,6 +83,7 @@ Course "1" -- "*" CourseMaterial : contains >
 class LearningPath {
   - learningPathId: String {id, readOnly}
   - state: ReleaseState = DRAFT
+  - generated: bool
   - releasedAt: Time [0..1]
 }
 
@@ -99,6 +110,15 @@ Section "1" *-- "1..*" PathPoint : consists of >
 Section "1" *-- "1" FinalTest : ends with >
 LearningPath ..> CourseMaterial : generated from >
 PathPoint "*" -- "*" CourseMaterial : has attached PDF >
+Lecturer "0..1" -- "*" LearningPath : reviews >
+
+class PathPointProgress {
+  - /completed: bool
+  - changed: bool = false
+}
+
+Student "*" -- "*" PathPoint : works through >
+(Student, PathPoint) .. PathPointProgress
 
 ' ================= Tasks and evaluation =================
 abstract class Task {
@@ -146,7 +166,6 @@ class TaskCompletion {
   - attempts: int
   - firstAnswerCorrect: bool
   - solutionShown: bool
-  - changed: bool = false
   - /points: int
 }
 
@@ -238,6 +257,12 @@ enum NotificationType {
   PRACTICE_REMINDER
   NEW_COURSE
   FORUM_RESPONSE
+  REQUEST_REJECTED
+}
+
+enum CourseState {
+  ACTIVE
+  ARCHIVED
 }
 
 enum ReleaseState {
@@ -265,8 +290,9 @@ legend right
   ——▷  Generalization
   1  Exactly one    *  Many (0..*)    0..1  Zero or one    1..*  At least one
   /attr  Derived attribute    {id}  Identifies the object    {readOnly}  Not changed after creation
-  TaskCompletion  Association class (link attributes of Student – Task)
-  <b>Source:</b> SRS v0.4 (FR-AUTH … FR-ADM), linguistic analysis
+  TaskCompletion, PathPointProgress  Association classes (link attributes of Student – Task / PathPoint)
+  REQUEST_REJECTED is always delivered (FR-NOT-008); the other four types can be switched off (FR-NOT-004/005)
+  <b>Source:</b> SRS v1.1 (FR-AUTH … FR-ADM, NFR), linguistic analysis
 end legend
 
 @enduml
