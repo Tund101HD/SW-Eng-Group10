@@ -18,28 +18,33 @@ hide circle
 
 ' ================= Users and courses =================
 abstract class User {
+  - userId: String {id, readOnly}
   - name: String
-  - dhbwAccount: String
-  - deactivated: bool
+  - dhbwAccount: String {unique}
+  - deactivated: bool = false
   - activeNotificationTypes: NotificationType [0..4]
 }
 
 class Student {
-  - matriculationNumber: String
-  - leaderboardParticipation: bool
+  - matriculationNumber: String {unique, readOnly}
+  - coursesConfirmed: bool = false
+  - leaderboardParticipation: bool = false
 }
 
 class Lecturer
 class Administrator
 
 class Course {
+  - courseId: String {id, readOnly}
   - name: String
   - courseRun: String
 }
 
 class MembershipRequest {
+  - requestId: String {id, readOnly}
   - requestedAt: Time
-  - state: RequestState
+  - state: RequestState = PENDING
+  - decidedAt: Time [0..1]
 }
 
 User <|-- Student
@@ -55,8 +60,10 @@ Administrator "0..1" -- "*" MembershipRequest : approves >
 
 ' ================= Content creation =================
 class CourseMaterial {
+  - materialId: String {id, readOnly}
   - fileName: String
   - type: MaterialType
+  - uploadedAt: Time
 }
 
 Lecturer "1" -- "*" CourseMaterial : uploads >
@@ -64,21 +71,27 @@ Course "1" -- "*" CourseMaterial : contains >
 
 ' ================= Learning path =================
 class LearningPath {
-  - state: ReleaseState
+  - learningPathId: String {id, readOnly}
+  - state: ReleaseState = DRAFT
+  - releasedAt: Time [0..1]
 }
 
 class Section {
+  - sectionId: String {id, readOnly}
   - title: String
   - position: int
-  - releaseDate: Date
+  - scheduledRelease: Date [0..1]
 }
 
 class PathPoint {
+  - pathPointId: String {id, readOnly}
   - title: String
   - position: int
 }
 
-class FinalTest
+class FinalTest {
+  - finalTestId: String {id, readOnly}
+}
 
 Course "1" *-- "1" LearningPath : has >
 LearningPath "1" *-- "1..*" Section : consists of >
@@ -89,10 +102,15 @@ PathPoint "*" -- "*" CourseMaterial : has attached PDF >
 
 ' ================= Tasks and evaluation =================
 abstract class Task {
+  - taskId: String {id, readOnly}
+  - title: String
   - question: String
   - solution: String
   - estimatedTime: Duration
-  - maxPoints: int = 4
+  - maxPoints: int = 4 {readOnly}
+  - version: int = 1
+  - /shareIncorrect: double
+  - /averageProcessingTime: Duration
 }
 
 class MultipleChoiceTask {
@@ -115,15 +133,20 @@ class Hint {
 }
 
 class Answer {
+  - answerId: String {id, readOnly}
   - value: String
+  - attemptNumber: int
   - submittedAt: Time
   - correct: bool
 }
 
 class TaskCompletion {
+  - completedAt: Time
   - processingTime: Duration
+  - attempts: int
   - firstAnswerCorrect: bool
   - solutionShown: bool
+  - changed: bool = false
   - /points: int
 }
 
@@ -142,11 +165,13 @@ Student "*" -- "*" Task : has completed >
 
 ' ================= Task comments =================
 class TaskComment {
+  - commentId: String {id, readOnly}
   - text: String
   - createdAt: Time
 }
 
 class Reply {
+  - replyId: String {id, readOnly}
   - text: String
   - createdAt: Time
 }
@@ -157,20 +182,26 @@ Lecturer "1" -- "*" Reply : writes >
 TaskComment "1" -- "*" Reply : is answered by >
 
 ' ================= Course forum =================
-class Forum
+class Forum {
+  - forumId: String {id, readOnly}
+}
 
 class ForumPost {
+  - postId: String {id, readOnly}
+  - title: String
   - text: String
   - createdAt: Time
-  - verified: bool
+  - verified: bool = false
 }
 
 class ForumComment {
+  - commentId: String {id, readOnly}
   - text: String
   - createdAt: Time
 }
 
 class Attachment {
+  - attachmentId: String {id, readOnly}
   - fileName: String
 }
 
@@ -183,16 +214,20 @@ User "1" -- "*" ForumComment : writes >
 Lecturer "0..1" -- "*" ForumPost : verifies >
 
 ' ================= Points and leaderboard =================
-class Leaderboard
+class Leaderboard {
+  - leaderboardId: String {id, readOnly}
+}
 
 Course "1" -- "1" Leaderboard : has >
 Leaderboard "*" -- "*" Student : ranks participating >
 
 ' ================= Notifications =================
 class Notification {
+  - notificationId: String {id, readOnly}
   - type: NotificationType
   - message: String
   - sentAt: Time
+  - read: bool = false
 }
 
 User "1" -- "*" Notification : receives >
@@ -229,7 +264,7 @@ legend right
   - - >  Usage / dependency
   ——▷  Generalization
   1  Exactly one    *  Many (0..*)    0..1  Zero or one    1..*  At least one
-  /attr  Derived attribute
+  /attr  Derived attribute    {id}  Identifies the object    {readOnly}  Not changed after creation
   TaskCompletion  Association class (link attributes of Student – Task)
   <b>Source:</b> SRS v0.4 (FR-AUTH … FR-ADM), linguistic analysis
 end legend
