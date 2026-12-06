@@ -9,8 +9,7 @@
 
 ## 1 Introduction
 
-This document contains the object-oriented analysis (OOA) of DHBW Coach. It describes the problem domain, not a software design: the classes are concepts of the domain (courses, tasks, points), not software modules, and no technology is chosen. The analysis is based only on the accepted SRS v1.1. Every element names the requirement it comes from.
-
+This doc covers the object-oriented analysis (OOA) for DHBW Coach. We describe the problem domain. The classes are concepts of the domain (courses, tasks, points), and not intended to reflect software modules. Technology is deliberately left open as referred with the lecturer. This analysis is based (only) on v1.1 of the SRS document.
 The document contains the following analysis artifacts:
 
 | # | Artifact | Section | Source files (`04_OOA/`) |
@@ -20,17 +19,15 @@ The document contains the following analysis artifacts:
 | 3 | Analysis class diagram (problem domain) | 4 | `OOA.puml`, `OOA.svg` |
 | 4 | List of classes and responsibilities | 5 | – |
 | 5 | List of relationships | 6 | – |
-| 6 | System-level sequence diagrams (3) | 7 | `sequences/SD-1 … SD-3 .puml/.svg` |
-| 7 | Open points for the team review | 8 | – |
+| 6 | System-level sequence diagrams (2) | 7 | `sequences/SD-1, SD-2 .puml/.svg` |
 
-Notation: UML 2. In the class diagram, `/attr` is a derived attribute, `{id}` identifies an object, `{readOnly}` is not changed after creation and `{unique}` is unique among all objects of the class. Associations are named with the verb phrase from the SRS; `>` gives the reading direction.
+UML 2 as per the lecture standard.
 
 ## 2 Refined use-case model
 
-The SRS v1.1 describes 26 use cases in text (sections 4.x.2) and lists them in four groups in Appendix B, but contains no use-case diagrams. We drew the four diagrams of Appendix B and refined the model as follows:
+The SRS v1.1 describes 26 use cases in text and lists them in four groups in Appendix B, but contains no use-case diagrams. We drew the four diagrams of Appendix B and refined the model as follows:
 
-- **Generalized actor `User`.** UC-01, UC-21 and UC-22 are used by all three roles. Instead of three associations each, a general actor `User` is introduced; Student, Lecturer and Administrator inherit from it. The same generalization appears as a class in the class diagram (step 4).
-- **Extend relationships with guards.** UC-06 and UC-07 extend UC-05 under the conditions stated in the SRS ("student selects the hint button", "5th incorrect answer"). No `<<include>>` was needed.
+- **Generalized actor `User`.** UC-01, UC-21 and UC-22 are used by all three roles. Instead of three associations each, a general actor `User` is introduced as a base/parent actor. Student, Lecturer and Administrator inherit from it. The generalization also appears in the class diagram (step 4).
 - **External systems as secondary actors.** DHBW Login (D-01), DHBW Course Data (D-02) and the Push Notification Service are outside the system boundary.
 - **Shared use cases.** UC-10, UC-11 and UC-13 appear in diagram 2 (lecturer) and diagram 4 (administrator), as in Appendix B.
 
@@ -59,7 +56,7 @@ The class model was derived with the seven steps of the linguistic analysis meth
 
 ### 3.1 Step 1 – Identify objects and classes
 
-All nouns of the SRS were collected as candidates. The table shows each candidate and the decision. Following slide 106, implementation concepts and nouns that are only properties of another class were not made classes.
+All nouns of the SRS were collected as candidates. The table shows each candidate and the decision. Following lecture definition, implementation concepts and nouns that are only properties of another class were not made classes.
 
 **Kept as classes**
 
@@ -111,11 +108,11 @@ All nouns of the SRS were collected as candidates. The table shows each candidat
 | transfer task | role | A task in a final test (association "consists of transfer") |
 | formula collection | discarded | Content of a forum post, no own properties |
 | Wolfram Alpha syntax | constraint | Input format of `ExpressionTask` (FR-TASK-003) |
-| change proposal | state | Draft state of the learning path (FR-CONT-015), see open point 3 |
+| change proposal | state | Draft state of the learning path (FR-CONT-015); the released path stays visible until the proposal is released |
 
 ### 3.2 Step 2 – Identify associations and aggregations
 
-Verbs and verb phrases of the SRS became named associations (slide 108). Compositions were used only where the SRS says "consists of" and the part cannot exist without the whole. The complete list with multiplicities is in section 6. Examples:
+Verbs and verb phrases of the SRS became named associations. Compositions were used only where the SRS says "consists of" and the part cannot exist without the whole. The complete list with multiplicities is in section 6. Examples:
 
 | Verb phrase in the SRS | Association |
 |---|---|
@@ -131,25 +128,14 @@ Verbs and verb phrases of the SRS became named associations (slide 108). Composi
 | "mark a forum post as verified" (FR-FOR-007) | Lecturer – *verifies* – ForumPost |
 | "ranks participating students" (FR-LDB-001, FR-LDB-004) | Leaderboard – *ranks participating* – Student |
 
-### 3.3 Step 3 – Identify attributes
+### 3.3 Step 4 – Simplify classes using inheritance
 
-Attributes come from nouns with a possessive phrase ("processing time *of a first completion*", "estimated time *of a task*") and from adjectives ("*verified* post", "*archived* course"). Rules applied (slide 113):
-
-- **Something with its own properties is a class, not an attribute.** For example, `Hint` has a text and an optional page reference, so it is a class and not a string attribute of `Task`.
-- **Link attributes go into an association class.** The points, processing time and number of attempts belong neither to the student nor to the task alone, but to the link "student has completed task". They form the association class `TaskCompletion`. In the same way, the completion status and the "changed" mark of a path point belong to one student and one path point (FR-PATH-010), so they form `PathPointProgress`.
-- **Derived attributes** (`/`) are kept where the SRS asks for a displayed value that can be computed: `/points` (FR-PTS-002/004/006), `Task./shareIncorrect` (FR-STAT-004), `Task./averageProcessingTime` (FR-STAT-005) and `PathPointProgress./completed` (FR-PATH-006).
-- **Identifiers.** Each class whose objects are referenced on their own has an `{id}` attribute. `{readOnly}` marks values that never change after creation (for example `maxPoints = 4`, FR-TASK-010), and `{unique}` marks values that are unique among all objects of the class (the DHBW account, the matriculation number).
-
-The attributes of each class are listed in section 5.
-
-### 3.4 Step 4 – Simplify classes using inheritance
+Especially roles and tasks share many attributes and can be simplified using inheritance:
 
 - **`User` ← `Student`, `Lecturer`, `Administrator`.** All roles share the DHBW account, the deactivation (FR-ADM-006), the notification settings (FR-NOT-004/005), forum posts and notifications. Each account has exactly one role (A-02), so the generalization is complete and disjoint and `User` is abstract.
 - **`Task` ← `MultipleChoiceTask`, `NumericalTask`, `ExpressionTask`.** All tasks share the question, solution, hint, estimated time and points. Only the stored correct answer and its evaluation differ (FR-TASK-001 … 003, FR-TASK-005, FR-TASK-012).
 
-### 3.5 Step 5 – Verify access paths for likely queries
-
-For the questions that the use cases have to answer, we checked that a connected path through the model exists (slide 117):
+### 3.4 Step 5 – Verify access paths for likely queries
 
 | # | Query (requirement) | Access path | Result |
 |---|---|---|---|
@@ -166,11 +152,10 @@ For the questions that the use cases have to answer, we checked that a connected
 | Q11 | Which courses are deleted at the end of the cohort's studies? (FR-CRS-008) | Cohort (endOfStudies) ← *belongs to* ← Course | ✓ |
 | Q12 | Who verified forum post P? (FR-FOR-007/008) | ForumPost ← *verifies* ← Lecturer | ✓ |
 
-All queries can be answered. Q2 and Q3 showed that the attempt data (`Answer`) must be stored separately from the first completion (`TaskCompletion`). Otherwise the share of incorrect answers could not be computed for repeated attempts.
 
-### 3.6 Step 6 – Iterate and refine the model
+### 3.5 Step 6 – Iterate and refine the model
 
-The class model went through four iterations:
+Over the course of this project's period, the model went through these iterations:
 
 | Iteration | Change | Reason |
 |---|---|---|
@@ -180,15 +165,9 @@ The class model went through four iterations:
 | 3 | Aligned with SRS v1.1 | `Lecturer` *reviews* `LearningPath` and `generated` (FR-CONT-018); `Cohort`, `CourseState`, `runEnd` (FR-CRS-007/008); `REQUEST_REJECTED` and *decides on* (FR-NOT-008, FR-ADM-011); `PathPointProgress` (FR-PATH-010); lecturer statistics as derived attributes (FR-STAT-004/005) |
 | 4 | Multiplicity Administrator – Course changed from `1` to `*` | SRS: every administrator can manage every course (FR-ADM-001 … 003, FR-ADM-009/010); there is no single responsible administrator. |
 
-The signs of slide 119 were checked:
+### 3.6 Step 7 – Group classes into modules
 
-- **Unnecessary classes** (no attributes or associations of their own). `Lecturer` and `Administrator` have no attributes, but they have their own associations (*reviews*, *verifies*, *decides on*), so they stay. `Forum` and `Leaderboard` have only an identifier, but they are named objects in the SRS and have their own associations.
-- **Redundant associations.** Statistics and total points are derived values, not separate associations (Q1, Q3).
-- **Missing associations.** None were found in step 5.
-
-### 3.7 Step 7 – Group classes into modules
-
-To make the 28 classes easier to read, they are grouped into functional areas. These groups follow the system features of the SRS. They are not software components; the architecture is decided in Part II.
+To make the classes easier to read, it makes sense to group them (here chosen to be grouped as per the SRS). Many of the groups also form a parent - child relationship:
 
 | Module | Classes | SRS feature |
 |---|---|---|
@@ -203,11 +182,11 @@ To make the 28 classes easier to read, they are grouped into functional areas. T
 
 ## 4 Analysis class diagram
 
+This is the class diagram that can be derived from the object and inheritance rule.
+
 ![Analysis class diagram](OOA.svg)
 
 ## 5 List of classes and responsibilities
-
-The responsibilities say what each object knows and what it is responsible for in the domain. Operations are not modelled yet; they are part of the design in Part II.
 
 | Class | Responsibility (knows / is responsible for) | Attributes | Requirements |
 |---|---|---|---|
@@ -300,7 +279,7 @@ The responsibilities say what each object knows and what it is responsible for i
 
 ## 7 System-level sequence diagrams
 
-The sequence diagrams show the dynamic behaviour of three central use cases. In line with the OOA level (slide 63), DHBW Coach is shown as one black box (`:DHBW Coach`); its internal structure is designed in Part II. Synchronous messages have a filled arrowhead, asynchronous messages (push notifications) an open one, and return messages are dashed. The guards are taken from the alternative flows of the use cases.
+The sequence diagrams show the dynamic behaviour of two central use cases. DHBW Coach is shown as one black box (`:DHBW Coach`). Synchronous messages have a filled arrowhead, push notifications (which usually are asynchronous) receive an open one, and return messages are dashed. The guards are taken from the alternative flows of the use cases.
 
 **SD-1 Solve task (UC-05 with UC-06 and UC-07).** This is the core interaction of the product. It shows the automatic evaluation (FR-TASK-004 … 006), the repetition up to the fifth incorrect answer, the hint (UC-06), the full solution (UC-07) and the point calculation for a first completion (FR-PTS-001 … 007).
 
@@ -309,14 +288,3 @@ The sequence diagrams show the dynamic behaviour of three central use cases. In 
 **SD-2 Request course membership (UC-03) and handle the request (UC-25).** Shows the interaction between two actors over a stored request and the two notification rules: the new-course push notification depends on the user's settings, while the rejection is always delivered in-app (FR-NOT-008).
 
 ![SD-2 Course request](sequences/SD-2_Course-Request.svg)
-
-**SD-3 Upload course material (UC-09) and release the learning path (UC-10).** Shows the generation of a draft, the lecturer's review and edits (UC-11), the release check (FR-PATH-004/005, FR-CONT-018) and what happens when a released path is changed (FR-PATH-009 … 011, FR-COM-008, FR-NOT-001).
-
-![SD-3 Upload and release](sequences/SD-3_Upload-and-Release.svg)
-
-## 8 Open points for the team review
-
-1. **Lecturer – Course multiplicity.** A-04 assumes that every course has at least one lecturer. The model keeps `*` because UC-24 assigns the lecturer after the course has been created. Should the end be `1..*`, with a note that this applies from the first release?
-2. **Leaderboard per course run.** FR-LDB-001 asks for one leaderboard per course run. The model has one leaderboard per course and restricts the points to the current run (Q2), because a course object stands for one run (`courseRun`, `runEnd`). If a course spans several runs, `CourseRun` should become its own class.
-3. **Change proposal.** FR-CONT-015 creates a change proposal while the released path stays visible to students. The model expresses this only through the draft state of the single learning path. If both versions must exist at the same time, a separate class `ChangeProposal` (or a version of `LearningPath`) is needed.
-4. **Operations.** The classes have no operations yet. If the lecturer expects them in the OOA, they can be taken from the messages of the sequence diagrams (for example `submitAnswer`, `release`, `approve`).

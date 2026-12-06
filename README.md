@@ -22,7 +22,7 @@ In this project every team has two roles:
 │   ├── 02_Meeting-Notes/                     elicitation meeting with TeamDHBP (summary)
 │   ├── 03_SRS-Drafts/                        every SRS / requirements list version, as received or with our review
 │   └── 04_OOA/                               object-oriented analysis: OOA.md/.pdf, class diagram (OOA.puml/.svg),
-│                                             use-cases/ (4 use-case diagrams), sequences/ (3 sequence diagrams)
+│                                             use-cases/ (4 use-case diagrams), sequences/ (2 sequence diagrams)
 ├── Developer - CampusNavigator/
 │   ├── SRS_CampusNavigator.sdoc              our SRS, v1.0 (StrictDoc, source of truth)
 │   ├── 01_Inception/                         Inception Document by Team 9
