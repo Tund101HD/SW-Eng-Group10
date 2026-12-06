@@ -106,7 +106,7 @@ The YouTrack links point to Luca's YouTrack knowledge base, so you need access t
 | SRS | 0.4 | 30.11.2026 | TeamDHBP (RE) | Full SRS with use cases UC-01 to UC-26, draft for the final review (Word original and a Markdown conversion) | [DOCX](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v0.4_TeamDHBP.docx), [MD](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v0.4_TeamDHBP.md) | – |
 | SRS | 1.1 | 01.12.2026 | TeamDHBP (RE) | Final version, accepted by the customer in the client review meeting of 01.12.2026: TBDs resolved, new FR-CONT-018, FR-CRS-007/008, FR-NOT-008, FR-ADM-011 … 014, NFR-PERF-003; requirements history (Appendix D) | [PDF](Client%20-%20DHBW%20Coach/03_SRS-Drafts/2026-12-01_SRS_v1.1_TeamDHBP.pdf) | – |
 | OOA class diagram | – | 06.12.2026 | DHBWLingo | Problem-domain class diagram from SRS v1.1 (linguistic analysis, Section V of the lecture) | [PUML](Client%20-%20DHBW%20Coach/04_OOA/OOA.puml), [SVG](Client%20-%20DHBW%20Coach/04_OOA/OOA.svg) | – |
-| OOA document | 1.0 draft | 06.12.2026 | DHBWLingo | Use-case model, linguistic analysis steps 1–6, class diagram, lists of classes and relationships, system-level sequence diagrams | [MD](Client%20-%20DHBW%20Coach/04_OOA/OOA.md), [PDF](Client%20-%20DHBW%20Coach/04_OOA/OOA.pdf) | – |
+| OOA document | 1.0 | 06.12.2026 | DHBWLingo | Use-case model, linguistic analysis steps 1–6, class diagram, lists of classes and relationships, system-level sequence diagrams | [MD](Client%20-%20DHBW%20Coach/04_OOA/OOA.md), [PDF](Client%20-%20DHBW%20Coach/04_OOA/OOA.pdf) | – |
 
 Meeting notes: [elicitation meeting with TeamDHBP, 26.11.2026](Client%20-%20DHBW%20Coach/02_Meeting-Notes/2026-11-26_Elicitation-Meeting_TeamDHBP.md).
 

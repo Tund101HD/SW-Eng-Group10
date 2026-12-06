@@ -62,9 +62,11 @@
 - **Online only**, cloud-first; no offline mode or synchronisation in the MVP.
 - Data storage and data protection were not discussed further ("implementation detail").
 
-## Points to check
+## Points to check (resolved)
 
-- **Student uploads:** students may upload solutions and share formula collections in the forum, but later "students cannot add learning materials, only the lecturer" was noted. The scope of student uploads should be stated clearly.
-- **Course membership:** administration adds students, but the lecturer confirms requests for missing courses. Who decides in the end?
-- **Release of path parts:** releasing parts of the path later in the semester was discussed but not decided (only one path per course).
-- **Points rule:** the time bands and the deduction for wrong first attempts were sketched, not fixed. The customer later specified them in the requirements list v0.4 (TBD-09).
+All points below were settled in the SRS v1.1.
+
+- **Student uploads:** students may upload solutions and share formula collections in the forum, but later "students cannot add learning materials, only the lecturer" was noted. The scope of student uploads should be stated clearly. *Resolved:* only lecturers upload course material (FR-CONT-001); students can attach files to forum posts (FR-FOR-004).
+- **Course membership:** administration adds students, but the lecturer confirms requests for missing courses. Who decides in the end? *Resolved:* an administrator approves or rejects the request (FR-CRS-004, FR-ADM-011).
+- **Release of path parts:** releasing parts of the path later in the semester was discussed but not decided (only one path per course). *Resolved:* one path per course; the lecturer can schedule the release of a section (FR-CONT-016).
+- **Points rule:** the time bands and the deduction for wrong first attempts were sketched, not fixed. The customer later specified them in the requirements list v0.4 (TBD-09). *Resolved:* FR-PTS-004 ff.

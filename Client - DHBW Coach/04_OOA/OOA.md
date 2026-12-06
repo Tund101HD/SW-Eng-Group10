@@ -5,7 +5,7 @@
 | Project | DHBW Coach (own project idea of Team 10) |
 | Baseline | SRS v1.1 of 01.12.2026, written by Team DHBP and accepted by us as customer |
 | Method | Linguistic analysis (Section V, slides 100–121), UML use-case, class and sequence diagrams |
-| Version | 1.0 draft, 06.12.2026 – to be reviewed by the whole team |
+| Version | 1.0, 06.12.2026 – approved by the team |
 
 ## 1 Introduction
 
