@@ -1,181 +1,237 @@
 @startuml OOA
-' Object-oriented analysis: DHBW Coach
-' 1:1 conversion of OOA.drawio (PR #1, "object oriented analysis")
+' DHBW Coach – Object-Oriented Analysis: problem-domain class diagram
+' Method: linguistic analysis (Section V, slides 100-121) on SRS v0.4 (2026-12-01).
+' Nouns -> classes, verb phrases -> named associations, link attributes -> association class.
+' Technology-independent: no software modules, containers, pointers or visibility of design.
+
+title DHBW Coach – Analysis Class Diagram (Problem Domain)
 
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam packageStyle rectangle
+skinparam packageBorderColor #888888
+skinparam packageFontStyle italic
 hide empty methods
+hide empty members
 hide circle
 
-' ---------- Users ----------
+' ================= Users and courses =================
 abstract class User {
-  - username: String {unique}
-  - /password: String
-  - received_notifications: vec[uint]
+  - name: String
+  - dhbwAccount: String
   - deactivated: bool
-  - logged_in: bool
+  - activeNotificationTypes: NotificationType [0..4]
 }
 
 class Student {
-  - name: String
-  - matrikel: uint {unique, readonly}
-  - completions: vec<TaskCompletions>
-  - updated_tasks: vec<*Task>
-  - courses: vec<*Course>
+  - matriculationNumber: String
+  - leaderboardParticipation: bool
 }
 
-class Lecturer {
+class Lecturer
+class Administrator
+
+class Course {
   - name: String
+  - courseRun: String
 }
 
-class Admin
-
-class TaskCompletion {
-  - task: *Task
-  - awarded_points: uint
-  - elapsed_time: Duration
+class MembershipRequest {
+  - requestedAt: Time
+  - state: RequestState
 }
 
 User <|-- Student
 User <|-- Lecturer
-User <|-- Admin
+User <|-- Administrator
 
-Student "1" --> "*" TaskCompletion
+Student "*" -- "*" Course : is member of >
+Lecturer "*" -- "*" Course : is assigned to >
+Administrator "1" -- "*" Course : manages >
+Student "1" -- "*" MembershipRequest : submits >
+MembershipRequest "*" -- "1" Course : for >
+Administrator "0..1" -- "*" MembershipRequest : approves >
 
-' ---------- Notifications ----------
-class "Notification Service" as NotificationService {
-  - notifications: vec<Notification>
+' ================= Content creation =================
+class CourseMaterial {
+  - fileName: String
+  - type: MaterialType
 }
 
-class Notification {
-  - message: String
-  - id: uint {readonly, unique}
-}
+Lecturer "1" -- "*" CourseMaterial : uploads >
+Course "1" -- "*" CourseMaterial : contains >
 
-User "*" -- "*" Notification
-NotificationService "1" *-- "*" Notification
-
-' ---------- Course ----------
-class Course {
-  - name: String
-  - lecturer: *Lecturer
-  - release_date: Date
-  - learning_path: LearningPath
-  - material: vec<DownloadFile>
-  - forum: Forum
-  - leaderboard: Leaderboard
-}
-
-class Leaderboard {
-  - participants: vec<*Student>
-}
-
-class Forum {
-  - posts: vec<ForumPost>
-}
-
-class ForumPost {
-  - title: String
-  - contents: String
-  - attachments: vec<DownloadFile>
-  - verified: bool
-}
-
-Student "*" -- "*" Course
-Lecturer "1" --o "*" Course
-Course *-- Leaderboard
-Course *-- Forum
-Forum "1" *-- "*" ForumPost
-
-' ---------- Files ----------
-class DownloadFile {
-  - name: String
-  - local_path: String
-}
-
-class PDF
-
-DownloadFile <|-- PDF
-Course "*" -- "*" DownloadFile
-
-' ---------- Learning path ----------
-class "Learning Path" as LearningPath {
-  - sections: vec<Section>
+' ================= Learning path =================
+class LearningPath {
+  - state: ReleaseState
 }
 
 class Section {
-  - path_points: vec<PathPoint>
-  - final_test: Test
+  - title: String
+  - position: int
+  - releaseDate: Date
 }
 
-class "Path Point" as PathPoint {
-  - tasks: vec<Task>
-  - attached_docs: vec<PDF>
+class PathPoint {
+  - title: String
+  - position: int
 }
 
-class Test {
-  - tasks: vec<Task>
-}
+class FinalTest
 
-Course *-- LearningPath
-LearningPath "1" *-- "*" Section
-Section "1" *-- "*" PathPoint
-Section *-- Test
-PathPoint "*" -- "*" PDF
+Course "1" *-- "1" LearningPath : has >
+LearningPath "1" *-- "1..*" Section : consists of >
+Section "1" *-- "1..*" PathPoint : consists of >
+Section "1" *-- "1" FinalTest : ends with >
+LearningPath ..> CourseMaterial : generated from >
+PathPoint "*" -- "*" CourseMaterial : has attached PDF >
 
-' ---------- Tasks ----------
+' ================= Tasks and evaluation =================
 abstract class Task {
-  - name: String
-  - description: String
-  - hint: String
-  - awarded_points: uint
-  - estimated_time: Duration
-  - comments: vec<Comment>
+  - question: String
+  - solution: String
+  - estimatedTime: Duration
+  - maxPoints: int = 4
 }
 
-class Comment {
-  - author: String
+class MultipleChoiceTask {
+  - options: String [2..*]
+  - correctOption: int
+}
+
+class NumericalTask {
+  - correctResult: double
+  - tolerance: double = 1 %
+}
+
+class ExpressionTask {
+  - correctExpression: String
+}
+
+class Hint {
+  - text: String
+  - pageNumber: int [0..1]
+}
+
+class Answer {
+  - value: String
+  - submittedAt: Time
+  - correct: bool
+}
+
+class TaskCompletion {
+  - processingTime: Duration
+  - firstAnswerCorrect: bool
+  - solutionShown: bool
+  - /points: int
+}
+
+Task <|-- MultipleChoiceTask
+Task <|-- NumericalTask
+Task <|-- ExpressionTask
+
+PathPoint "0..1" -- "1..*" Task : contains >
+FinalTest "0..1" -- "1..*" Task : consists of transfer >
+Task "1" -- "1" Hint : offers >
+Hint "*" -- "0..1" CourseMaterial : references >
+Student "1" -- "*" Answer : submits >
+Answer "*" -- "1" Task : answers >
+Student "*" -- "*" Task : has completed >
+(Student, Task) .. TaskCompletion
+
+' ================= Task comments =================
+class TaskComment {
+  - text: String
+  - createdAt: Time
+}
+
+class Reply {
+  - text: String
+  - createdAt: Time
+}
+
+Student "1" -- "*" TaskComment : writes >
+TaskComment "*" -- "1" Task : is about >
+Lecturer "1" -- "*" Reply : writes >
+TaskComment "1" -- "*" Reply : is answered by >
+
+' ================= Course forum =================
+class Forum
+
+class ForumPost {
+  - text: String
+  - createdAt: Time
+  - verified: bool
+}
+
+class ForumComment {
+  - text: String
+  - createdAt: Time
+}
+
+class Attachment {
+  - fileName: String
+}
+
+Course "1" *-- "1" Forum : has >
+Forum "1" -- "*" ForumPost : contains >
+User "1" -- "*" ForumPost : writes >
+ForumPost "1" -- "*" Attachment : has >
+ForumPost "1" -- "*" ForumComment : is commented by >
+User "1" -- "*" ForumComment : writes >
+Lecturer "0..1" -- "*" ForumPost : verifies >
+
+' ================= Points and leaderboard =================
+class Leaderboard
+
+Course "1" -- "1" Leaderboard : has >
+Leaderboard "*" -- "*" Student : ranks participating >
+
+' ================= Notifications =================
+class Notification {
+  - type: NotificationType
   - message: String
-  - date_posted: Date
-  - reply: opt<String>
+  - sentAt: Time
 }
 
-class TaskMultipleChoice {
-  - options: vec<String>
-  - correct_option: uint
+User "1" -- "*" Notification : receives >
+
+' ================= Enumerations and legend =================
+enum NotificationType {
+  CHANGE_NOTIFICATION
+  PRACTICE_REMINDER
+  NEW_COURSE
+  FORUM_RESPONSE
 }
 
-class TaskNumerical {
-  - answer: double
+enum ReleaseState {
+  DRAFT
+  RELEASED
 }
 
-class TaskMathematical {
-  - answer: String
+enum RequestState {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
-PathPoint "1" o-- "1..*" Task
-Test "1" o-- "1..*" Task
-Task "1" *-- "*" Comment
-Task <|-- TaskMultipleChoice
-Task <|-- TaskNumerical
-Task <|-- TaskMathematical
+enum MaterialType {
+  TASK_SHEET
+  LECTURE_SLIDES
+  OTHER
+}
 
-note as N
-  <b>Additional notes</b>
-  - vec<> is an ordered and contiguous list
-  - opt<> is an "optional", containing either nothing or a value of the specified type
-  - Duration is a representation of a time duration
-  - Date stores a date
-  - DownloadFile represents a reference to an uploaded file that can be downloaded
-  - PDF is a specialisation of DownloadFile whose extension may only be PDF
-
-  - Non-specified multiplicities are assumed to be 1
-  - Getters and setters are omitted in this representation
-
-  - Relationships of Admin are left out due to complexity (admin has access to everything)
-  - Relationships of DownloadFile are left out due to complexity (many unrelated classes need DownloadFile)
-  - Associations with NotificationService are left out due to complexity
-    (many unrelated classes need to interact with NotificationService)
-end note
+legend right
+  <b>Legend</b>
+  ——  Association (name = verb phrase from the SRS, > = reading direction)
+  ◆——  Composition (part cannot exist without the whole)
+  - - >  Usage / dependency
+  ——▷  Generalization
+  1  Exactly one    *  Many (0..*)    0..1  Zero or one    1..*  At least one
+  /attr  Derived attribute
+  TaskCompletion  Association class (link attributes of Student – Task)
+  <b>Source:</b> SRS v0.4 (FR-AUTH … FR-ADM), linguistic analysis
+end legend
 
 @enduml
