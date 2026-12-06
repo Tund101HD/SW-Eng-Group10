@@ -15,7 +15,7 @@ The document contains the following analysis artifacts:
 | # | Artifact | Section | Source files (`04_OOA/`) |
 |---|---|---|---|
 | 1 | Refined use-case model (4 diagrams) | 2 | `use-cases/UC-1 … UC-4 .puml/.svg` |
-| 2 | Linguistic analysis, steps 1–7 | 3 | – |
+| 2 | Linguistic analysis, steps 1–6 | 3 | – |
 | 3 | Analysis class diagram (problem domain) | 4 | `OOA.puml`, `OOA.svg` |
 | 4 | List of classes and responsibilities | 5 | – |
 | 5 | List of relationships | 6 | – |
@@ -27,7 +27,7 @@ UML 2 as per the lecture standard.
 
 The SRS v1.1 describes 26 use cases in text and lists them in four groups in Appendix B, but contains no use-case diagrams. We drew the four diagrams of Appendix B and refined the model as follows:
 
-- **Generalized actor `User`.** UC-01, UC-21 and UC-22 are used by all three roles. Instead of three associations each, a general actor `User` is introduced as a base/parent actor. Student, Lecturer and Administrator inherit from it. The generalization also appears in the class diagram (step 4).
+- **Generalized actor `User`.** UC-01, UC-21 and UC-22 are used by all three roles. Instead of three associations each, a general actor `User` is introduced as a base/parent actor. Student, Lecturer and Administrator inherit from it. The generalization also appears in the class diagram (step 3).
 - **External systems as secondary actors.** DHBW Login (D-01), DHBW Course Data (D-02) and the Push Notification Service are outside the system boundary.
 - **Shared use cases.** UC-10, UC-11 and UC-13 appear in diagram 2 (lecturer) and diagram 4 (administrator), as in Appendix B.
 
@@ -52,7 +52,7 @@ Each diagram stays within the lecture's guideline of 3–8 actors and 5–15 use
 
 ## 3 Linguistic analysis
 
-The class model was derived with the seven steps of the linguistic analysis method (slide 101). The input was the text of SRS v1.1: system features (chapter 4), glossary (Appendix A) and business rules (section 5.5).
+The class model was derived in six steps, based on the linguistic analysis method (slide 101). The input was the text of SRS v1.1: system features (chapter 4), glossary (Appendix A) and business rules (section 5.5).
 
 ### 3.1 Step 1 – Identify objects and classes
 
@@ -95,7 +95,7 @@ All nouns of the SRS were collected as candidates. The table shows each candidat
 | home screen, view, button, settings page | discarded | User interface, not domain |
 | DHBW login, DHBW course data, push notification service | actor | External systems outside the system boundary (section 2) |
 | role, role matrix | generalization | The roles are the subclasses of `User`; the role matrix (5.5) defines functions, not data |
-| points, total points, base points | attribute | `TaskCompletion./points`; the total per course is derived from the completions (step 5, Q1) |
+| points, total points, base points | attribute | `TaskCompletion./points`; the total per course is derived from the completions (step 4, Q1) |
 | processing time, estimated processing time | attribute | `TaskCompletion.processingTime`, `Task.estimatedTime` |
 | full solution | attribute | `Task.solution`, shown after five incorrect answers |
 | correct answer, correct result, tolerance | attribute | of the task subclasses |
@@ -128,14 +128,14 @@ Verbs and verb phrases of the SRS became named associations. Compositions were u
 | "mark a forum post as verified" (FR-FOR-007) | Lecturer – *verifies* – ForumPost |
 | "ranks participating students" (FR-LDB-001, FR-LDB-004) | Leaderboard – *ranks participating* – Student |
 
-### 3.3 Step 4 – Simplify classes using inheritance
+### 3.3 Step 3 – Simplify classes using inheritance
 
 Especially roles and tasks share many attributes and can be simplified using inheritance:
 
 - **`User` ← `Student`, `Lecturer`, `Administrator`.** All roles share the DHBW account, the deactivation (FR-ADM-006), the notification settings (FR-NOT-004/005), forum posts and notifications. Each account has exactly one role (A-02), so the generalization is complete and disjoint and `User` is abstract.
 - **`Task` ← `MultipleChoiceTask`, `NumericalTask`, `ExpressionTask`.** All tasks share the question, solution, hint, estimated time and points. Only the stored correct answer and its evaluation differ (FR-TASK-001 … 003, FR-TASK-005, FR-TASK-012).
 
-### 3.4 Step 5 – Verify access paths for likely queries
+### 3.4 Step 4 – Verify access paths for likely queries
 
 | # | Query (requirement) | Access path | Result |
 |---|---|---|---|
@@ -153,7 +153,7 @@ Especially roles and tasks share many attributes and can be simplified using inh
 | Q12 | Who verified forum post P? (FR-FOR-007/008) | ForumPost ← *verifies* ← Lecturer | ✓ |
 
 
-### 3.5 Step 6 – Iterate and refine the model
+### 3.5 Step 5 – Iterate and refine the model
 
 Over the course of this project's period, the model went through these iterations:
 
@@ -165,7 +165,7 @@ Over the course of this project's period, the model went through these iteration
 | 3 | Aligned with SRS v1.1 | `Lecturer` *reviews* `LearningPath` and `generated` (FR-CONT-018); `Cohort`, `CourseState`, `runEnd` (FR-CRS-007/008); `REQUEST_REJECTED` and *decides on* (FR-NOT-008, FR-ADM-011); `PathPointProgress` (FR-PATH-010); lecturer statistics as derived attributes (FR-STAT-004/005) |
 | 4 | Multiplicity Administrator – Course changed from `1` to `*` | SRS: every administrator can manage every course (FR-ADM-001 … 003, FR-ADM-009/010); there is no single responsible administrator. |
 
-### 3.6 Step 7 – Group classes into modules
+### 3.6 Step 6 – Group classes into modules
 
 To make the classes easier to read, it makes sense to group them (here chosen to be grouped as per the SRS). Many of the groups also form a parent - child relationship:
 
