@@ -260,7 +260,7 @@ STATEMENT: >>>
 
 **Keywords.** "shall" marks a requirement. Every requirement in this document is part of the MVP. The distinction between mandatory and optional requirements (MoSCoW priorities) was dropped in validation meeting 3; anything not required for the MVP is listed as out of scope in section 1.3.
 
-**Source.** `INC §<section>` refers to the Inception Document, `EL-<n>` to a question of elicitation session 1, `UCD` to the initial use-case diagram, `M3` to validation meeting 3 on 01.12.2026, `RE2` to the short meeting with Team 9 on 01.12.2026 (agreement on data protection requirements under German law, quick skim of the requirements refined after M3, quality requirements), `RE` to a requirement derived by the RE team.
+**Source.** `INC §<section>` refers to the Inception Document, `EL-<n>` to a question of elicitation session 1 on 23.11.2026 (recorded in Appendix D), `UCD` to the initial use-case diagram, `M3` to validation meeting 3 on 01.12.2026, `RE2` to the short meeting with Team 9 on 01.12.2026 (agreement on data protection requirements under German law, quick skim of the requirements refined after M3, quality requirements), `RE` to a requirement derived by the RE team.
 
 **Verification.**
 
@@ -302,7 +302,7 @@ TITLE: References
 [TEXT]
 STATEMENT: >>>
 1. Team 9, *CampusNavigator – Inception Document*, 18.11.2026.
-2. Team DHBWLingo, *Elicitation 1 – CampusNavigator* (meeting notes).
+2. Elicitation session 1 with Team 9, 23.11.2026. The written notes of this session were not received from Team 9; the questions and answers are recorded in the requirements history (Appendix D, entries "Elicitation 1").
 3. Team 9 / Team DHBWLingo, *Meeting 01.12. – Validierung CampusNavigator* (protocol of validation meeting 3) and the RE team's notes of that meeting.
 4. Wiegers, *Software Requirements Specification template* (IEEE-based), https://web.cs.dal.ca/~hawkey/3130/srs_template-ieee.doc (template suggested in the lecture).
 5. RFC 5545, *Internet Calendaring and Scheduling Core Object Specification (iCalendar)*.
