@@ -52,7 +52,7 @@ Each diagram stays within the lecture's guideline of 3–8 actors and 5–15 use
 
 ## 3 Linguistic analysis
 
-The class model was derived in six steps, based on the linguistic analysis method (slide 101). The input was the text of SRS v1.1: system features (chapter 4), glossary (Appendix A) and business rules (section 5.5).
+The class model was derived in six steps, based on the linguistic analysis method (slide 101). We reduced the seven steps of the lecture template to six, because step 3 "Identify attributes" does not apply here as a separate step: the attributes of each class are listed in section 5. The input was the text of SRS v1.1: system features (chapter 4), glossary (Appendix A) and business rules (section 5.5).
 
 ### 3.1 Step 1 – Identify objects and classes
 
