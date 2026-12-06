@@ -61,7 +61,7 @@ User <|-- Administrator
 
 Student "*" -- "*" Course : is member of >
 Lecturer "*" -- "*" Course : is assigned to >
-Administrator "1" -- "*" Course : manages >
+Administrator "*" -- "*" Course : manages >
 Student "1" -- "*" MembershipRequest : submits >
 MembershipRequest "*" -- "1" Course : for >
 Administrator "0..1" -- "*" MembershipRequest : decides on >

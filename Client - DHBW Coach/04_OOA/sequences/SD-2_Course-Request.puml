@@ -1,0 +1,48 @@
+@startuml SD-2_Course-Request
+' DHBW Coach – system-level sequence diagram 2: UC-03 Request course membership and UC-25 Handle course request
+' Source: SRS v1.1 UC-03, UC-25, FR-CRS-003/004, FR-ADM-011, FR-NOT-006/008
+title SD-2  Request course membership (UC-03) and handle the request (UC-25)
+
+hide footbox
+skinparam sequenceMessageAlign center
+
+actor "Student" as S
+participant ":DHBW Coach" as Sys
+actor "Administrator" as A
+participant ":Push Notification\nService" as Push
+
+S -> Sys : openCourseRequest()
+activate Sys
+Sys --> S : courses the student is not a member of
+deactivate Sys
+
+S -> Sys : requestMembership(course)
+activate Sys
+note right of Sys : store request as PENDING
+Sys --> S : request confirmed
+deactivate Sys
+
+...  later  ...
+
+A -> Sys : openPendingRequests()
+activate Sys
+Sys --> A : requests with student and course
+deactivate Sys
+
+alt administrator approves
+  A -> Sys : approve(request)
+  activate Sys
+  note right of Sys : student becomes member,\ngets access to course content
+  opt student has NEW_COURSE activated
+    Sys ->> Push : send(new course notification, student)
+  end
+  Sys --> A : request approved
+  deactivate Sys
+else administrator rejects
+  A -> Sys : reject(request)
+  activate Sys
+  note right of Sys : request no longer pending,\nno access; in-app notification\nREQUEST_REJECTED (always, FR-NOT-008)
+  Sys --> A : request rejected
+  deactivate Sys
+end
+@enduml

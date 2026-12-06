@@ -1,0 +1,45 @@
+@startuml UC-1_Learning
+' DHBW Coach – refined use-case model, diagram 1 of 4: Learning (UC-01 ... UC-08)
+' Source: SRS v1.1, section 4.1–4.4, 4.6 and Appendix B
+title DHBW Coach – Use Cases 1: Learning
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle default
+
+actor "User" as User
+actor "Student" as Student
+actor "Lecturer" as Lecturer
+actor "Administrator" as Admin
+actor "DHBW Login" as Login <<system>>
+actor "DHBW Course Data" as CourseData <<system>>
+
+User <|-- Student
+User <|-- Lecturer
+User <|-- Admin
+
+rectangle "DHBW Coach" {
+  usecase "UC-01 Log in" as UC01
+  usecase "UC-02 Confirm courses" as UC02
+  usecase "UC-03 Request course\nmembership" as UC03
+  usecase "UC-04 Work through\nlearning path" as UC04
+  usecase "UC-05 Solve task" as UC05
+  usecase "UC-06 Show hint" as UC06
+  usecase "UC-07 Show full solution" as UC07
+  usecase "UC-08 View own statistics" as UC08
+}
+
+User -- UC01
+Student -- UC02
+Student -- UC03
+Student -- UC04
+Student -- UC05
+Student -- UC08
+
+UC01 -- Login
+UC02 -- CourseData
+
+UC06 .> UC05 : <<extend>>\n[student selects hint button]
+UC07 .> UC05 : <<extend>>\n[5th incorrect answer]
+
+@enduml

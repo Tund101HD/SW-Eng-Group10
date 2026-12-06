@@ -1,0 +1,43 @@
+@startuml SD-1_Solve-Task
+' DHBW Coach – system-level sequence diagram 1: UC-05 Solve task, with UC-06 and UC-07
+' The system is a black box (OOA). Source: SRS v1.1 UC-05/06/07, FR-TASK, FR-PTS, NFR-PERF-002
+title SD-1  Solve task (UC-05, extended by UC-06 and UC-07)
+
+hide footbox
+skinparam sequenceMessageAlign center
+
+actor "Student" as S
+participant ":DHBW Coach" as Sys
+
+S -> Sys : openTask(task)
+activate Sys
+Sys --> S : task (options or input field), hint button
+note right of Sys : start measuring processing time (FR-PTS-007)
+deactivate Sys
+
+opt student selects hint button  (UC-06)
+  S -> Sys : requestHint()
+  activate Sys
+  Sys --> S : hint (optional reference to page of course material)
+  deactivate Sys
+end
+
+loop answer incorrect and fewer than 5 incorrect answers
+  S -> Sys : submitAnswer(value)
+  activate Sys
+  Sys -> Sys : evaluate(value)\n(tolerance 1 %, exactly 0 if result is 0)
+  Sys --> S : correct / incorrect  (within 2 s)
+  note right of Sys : store attempt (answer, result, time)
+  deactivate Sys
+end
+
+alt answer correct
+  opt first completion and full solution not shown
+    Sys -> Sys : awardPoints()\nbase 3/2/1 by t vs. T, +1 if first answer correct (max. 4)
+    Sys --> S : points, new course total
+  end
+else 5th incorrect answer  (UC-07)
+  Sys --> S : full solution
+  note right of Sys : task now gives 0 points (FR-PTS-006)
+end
+@enduml
